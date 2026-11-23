@@ -53,6 +53,10 @@ gemini extensions install https://github.com/DocSpring/skills
 grok plugin install DocSpring/skills
 ```
 
+### Kiro
+
+In Kiro, open the Powers panel and import this repository as a power from GitHub: `https://github.com/DocSpring/skills`.
+
 ### Other agents
 
 Install the skills into Cursor, Windsurf, OpenCode and about 80 other agents with the
@@ -89,10 +93,12 @@ plugin, and what each access level allows: [MCP server setup](https://docspring.
 The skills are Markdown instructions. There are no scripts, hooks or binaries, and no telemetry. The only network
 endpoints are the two MCP servers above, which the agent connects to after you sign in.
 
-## Feedback
+## Support and privacy
 
 This repository is published from DocSpring's main codebase, so pull requests can't be merged here. Open an issue for a
-problem or a suggestion, or email support@docspring.com.
+problem or a suggestion, or email support@docspring.com ([contact page](https://docspring.com/contact)).
+
+What DocSpring does with your data: [privacy policy](https://docspring.com/privacy).
 
 ## License
 
