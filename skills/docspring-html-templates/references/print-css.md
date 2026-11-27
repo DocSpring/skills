@@ -1,7 +1,8 @@
 # Print CSS for DocSpring HTML templates
 
 How DocSpring's renderer turns a template into pages, and how to get headers, footers, page breaks and fonts right.
-Each behaviour here was checked by rendering pages the way DocSpring does.
+This describes the `chromium` engine, where each behaviour here was checked by rendering pages the way DocSpring does.
+On `standard`, read "Engines" in `SKILL.md` first, and check the rest by rendering the template.
 
 ## Contents
 

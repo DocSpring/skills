@@ -3,7 +3,7 @@ name: docspring-page-designer
 description: Creates and changes DocSpring page designs, templates whose PDFs DocSpring lays out from a JSON layout of sections, text with fields, images, tables, form fields and codes, which the Page Designer also edits. Covers the layout format, repeating sections and tables, conditions, the fields DocSpring adds, previews and publishing. Use when the user wants a PDF designed from their data (an invoice, certificate or letter) without HTML or a Word document, or to change a page design, or when a project has template_type "page_designer" or a layout with sections. Not for HTML templates (docspring-html-templates), Word documents (docspring-word-templates), existing PDFs (docspring-pdf-templates) or app code (docspring-api-integration).
 license: MIT
 metadata:
-  version: '1.11.2'
+  version: '1.12.0'
   author: DocSpring
 ---
 
@@ -132,6 +132,12 @@ show. DocSpring also checks what the schema can't, such as unique IDs and valid 
   - `repeat`: an `item` section (`free` or `stack`) repeated for each entry of the array at `source`, which it names
     `as`: `{ "type": "repeat", "source": "orders", "as": "order", "item": { ... } }`.
   - `page_break`: starts a new page.
+
+  `keepTogether` moves a section to the next page whole when it doesn't fit at the bottom of one, and on a `repeat`
+  section keeps each entry on one page (its `item` can't have its own). It's on when left out for `free` and
+  `repeat`, off for `stack` and `columns`: set it on a short stack that belongs together, such as a signature block,
+  and leave it off for long text and tables.
+
 - **Header and footer** (`header`, `footer`): elements with `x`, `y`, `width` and `height` in the page's top and
   bottom margins, measured from the page's left edge, plus up to three `pageNumbers`
   (`{ "id", "align", "format": "Page {page} of {pages}" }`). Make the margin tall enough to hold them. No tables

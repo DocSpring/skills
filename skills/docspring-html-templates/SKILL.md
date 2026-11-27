@@ -1,18 +1,19 @@
 ---
 name: docspring-html-templates
-description: Creates, restyles and fixes DocSpring HTML/CSS templates (Liquid HTML, SCSS, headers, footers, page size and margins), previewing the draft after each change and checking its pages visually. Also rebuilds a DocSpring PDF template as an HTML template that takes the same data. Use when the user wants to design or edit a DocSpring HTML template, fix its layout, page breaks, fonts, images, headers, footers or page numbers, debug a Liquid or SCSS error on a submission, or move from a PDF template to HTML/CSS, or when a project has template_type "html", tpl_ IDs, a docspring package or sync.api.docspring.com. Not for fields on PDF templates (docspring-pdf-templates), app code that calls the API (docspring-api-integration), Shopify Liquid, or HTML-to-PDF with Puppeteer or other local tools.
+description: Creates, restyles and fixes DocSpring HTML/CSS templates (Liquid HTML or Markdown, SCSS, headers, footers, page size and margins), previewing the draft after each change and checking its pages visually. Also rebuilds a DocSpring PDF template as an HTML template that takes the same data. Use when the user wants to design or edit a DocSpring HTML template, fix its layout, page breaks, fonts, images, headers, footers or page numbers, debug a Liquid or SCSS error on a submission, or move from a PDF template to HTML/CSS, or when a project has template_type "html", tpl_ IDs, a docspring package or sync.api.docspring.com. Not for fields on PDF templates (docspring-pdf-templates), app code that calls the API (docspring-api-integration), Shopify Liquid, or HTML-to-PDF with Puppeteer or other local tools.
 license: MIT
 metadata:
-  version: '1.11.2'
+  version: '1.12.0'
   author: DocSpring
 ---
 
 # DocSpring HTML templates
 
-An HTML template is a Liquid template (`html`) and its SCSS (`scss`) that DocSpring prints to a PDF with headless
-Chrome, once for each submission, with the submission's `data`. `header_html` and `footer_html` print on every page,
-and `html_engine_options` sets the paper size and margins. You can't tell how a template looks without rendering it,
-so every change goes through the render-and-look loop below.
+An HTML template is a Liquid template (`html`) and its SCSS (`scss`) that DocSpring prints to a PDF once for each
+submission, with the submission's `data`, on one of two engines (`html_engine`, see "Engines"): `standard`, DocSpring's
+own renderer, or `chromium`, headless Chrome. `header_html` and `footer_html` print on every page, and
+`html_engine_options` sets the paper size and margins. `html` can be Markdown instead ("Markdown templates"). You
+can't tell how a template looks without rendering it, so every change goes through the render-and-look loop below.
 
 ## Rules
 
@@ -79,10 +80,48 @@ so every change goes through the render-and-look loop below.
 
 ## Creating a template
 
-`create_html_template` with `name` and `html`, and optionally `scss`, `header_html`, `footer_html` and
+`create_html_template` with `name` and `html`, and optionally `markdown`, `scss`, `header_html`, `footer_html` and
 `parent_folder_id`, and `html_engine_options` for the page size and margins ("Page settings": the defaults are
-Letter, portrait, 1in margins). The template is ready at once. Then add fields for its data (next section) and run the
-loop. Until its first `publish_version` (`major` makes it 1.0.0), submissions use the draft.
+Letter, portrait, 1in margins). The template is ready at once. Then add fields for its data ("Data and fields") and
+run the loop. Until its first `publish_version` (`major` makes it 1.0.0), submissions use the draft.
+
+## Markdown templates
+
+With `markdown: true`, `html` is GitHub Flavored Markdown (tables, task lists, strikethrough and autolinks), which can
+also hold HTML. Write a document that's mostly text (a letter, a contract, a report) in Markdown, and a designed layout
+(an invoice, a certificate) in HTML. DocSpring renders the Liquid first, then converts the Markdown to HTML.
+`header_html` and `footer_html` stay HTML.
+
+- **Without `scss`, a new Markdown template gets DocSpring's Markdown stylesheet** (Helvetica, GitHub-style headings,
+  bordered tables). To restyle it, style the elements Markdown makes (`h1`, `p`, `ul`, `table`, `blockquote`, `code`)
+  and send the whole `scss`.
+- **Values are never read as Markdown.** A `*`, `_`, `|` or `#` in a value prints as it is, even in a table cell.
+  Convert a value that holds Markdown with `{{ notes | markdown }}`.
+- **Put loop and condition tags on lines of their own**, above and below the rows or items they repeat or hide. A line
+  that holds only tags that print nothing (`for`, `if`, `else`, `assign`...) is left out with its line break, so the
+  rows stay one table and the items one list:
+
+  ```liquid
+  | Item | Price |
+  | ---- | ----: |
+  {% for item in line_items %}
+  {% if item.price > 0 %}
+  | {{ item.description }} | {{ item.price | currency }} |
+  {% endif %}
+  {% endfor %}
+  ```
+
+  Don't add `{%-` or `-%}`: a tag written with one keeps Liquid's whitespace control, and `-%}` joins the next line to
+  the tag's line. A block that opens and ends in one cell (`| {% if paid %}Yes{% endif %} |`) works as written, but a
+  loop that starts in one row and ends in another doesn't repeat rows.
+
+- **Line breaks:** a single newline doesn't break a line. Leave a blank line between paragraphs, and end a line with
+  `\` to break it.
+- **HTML around Markdown:** leave a blank line after a wrapper's opening tag (`<div class="terms">`), or the Markdown
+  inside it prints as it is.
+- **Turning it on or off** with `update_template` changes only how `html` is read: it doesn't convert `html`. Send
+  `html` in the new format in the same call, then render it. (The template editor's switch converts it.)
+- No footnotes, heading IDs or smart quotes.
 
 ## Data and fields
 
@@ -111,6 +150,32 @@ and `height`: an HTML template's fields are all on page 1, and their placement a
 - An optional value that a submission leaves out gets its field's `default`; without one, a `number` field gets `0`
   and a `boolean` field `false`. `0` is true in Liquid: test numbers with `{% if discount > 0 %}`.
 
+## Engines
+
+`get_template` shows the template's `html_engine`. `create_html_template` and `update_template` take it. A new template
+starts on the account's default engine for new templates of its kind, one for Markdown templates and one for HTML
+templates: `standard` unless the account chose `chromium`. Changing the engine changes how the template's PDFs look, so switch only when the user agrees, and
+render it again after.
+
+On `standard`:
+
+- **No JavaScript.** Scripts don't run. A template that needs one (a charting library) needs `chromium`.
+- **DocSpring downloads every image, stylesheet (`<link>`, `@import`) and font that the HTML or CSS links to by a full
+  `https://` URL** and puts it in the document, in the body, header and footer alike. A URL that can't be downloaded
+  fails the submission with an `error_message` naming it. Relative URLs load on neither engine. A stylesheet must be
+  served as `text/css`, and a `url()` in CSS must link to an image or a font. Fonts must be TTF or OTF: WOFF and
+  WOFF2 can't be read. The document with all of this in it can be up to 10 MB, counting a file each time it's used.
+- **The body's CSS also styles the header and footer** (they're one document), while their own CSS applies only to
+  them. Give header and footer elements their own classes and styles, with a `font-size`: without one their text is
+  the body's size on Standard and about 1px on Chromium.
+- **Some CSS isn't supported yet**, and Hindi mixed with English, Thai, Lao, Khmer and Myanmar don't lay out
+  correctly yet. When a layout looks wrong in the preview and a simpler CSS doesn't fix it, suggest `chromium` to the
+  user.
+- Form controls (`<input>`, `<select>`) print as they look, not as fillable PDF fields, as on `chromium`.
+
+The rest of this skill and `references/print-css.md` describe `chromium` where they name Chrome. Check anything else on
+`standard` by rendering it.
+
 ## How DocSpring builds the page
 
 These are what agents most often get wrong.
@@ -130,14 +195,14 @@ These are what agents most often get wrong.
   for CSS: a value with quotes, semicolons or braces stays inside the string or property it's in. The template
   editor's preview fills fields with random text, so give a field that an SCSS function uses (`darken($brand, 10%)`)
   a `default`, or the editor's preview fails with "... is not a color for `darken'".
-- **`@import url(...)` in the SCSS does nothing.** It lands after DocSpring's CSS, and Chrome ignores an `@import`
-  that isn't first. Load a web font with `<link href="https://fonts.googleapis.com/css2?family=..." rel="stylesheet">`
+- **`@import url(...)` in the SCSS does nothing on `chromium`.** It lands after DocSpring's CSS, and Chrome ignores an
+  `@import` that isn't first. Load a web font with `<link href="https://fonts.googleapis.com/css2?family=..." rel="stylesheet">`
   in the `html`.
 - **Liquid runs in lax mode.** An undefined variable prints nothing, and an unknown filter is skipped without an
   error: Shopify's `money` and `json` don't exist here. An unknown or unclosed tag fails the submission with a syntax
   error. `include` and `render` don't work: there are no partials.
 - **Escaping depends on the template's `html_escape_data` setting.** It's on for templates created from October 2026
-  (except with API v1): `{{ notes }}` prints the value as text, and `{{ html_snippet | raw }}` prints a value that holds
+  (except HTML templates created with API v1): `{{ notes }}` prints the value as text, and `{{ html_snippet | raw }}` prints a value that holds
   HTML (put `raw` last: a filter after it escapes what it adds). Templates created earlier have it off, and print
   every value as HTML, so a `<` in it breaks the page. `get_template` shows which. `| escape` is never escaped
   twice, so `{{ notes | escape }}` and `{{ notes | escape | newline_to_br }}` (to keep line breaks) are safe in both.
@@ -152,10 +217,12 @@ These are what agents most often get wrong.
   (`{% template_image_url IMAGE_ID %}`), a public `https://` URL or a small `data:` URI. Wrap optional images in
   `{% if photo %}`.
 - **Network.** The renderer loads public `http`/`https` URLs and `data:` URIs. It blocks DocSpring's own app domains
-  (its signed `downloads.docspring.com` links work), private addresses and `file://`. It prints once the network is
-  idle and fonts have loaded, so a slow or unreachable URL fails the render. JavaScript runs, but don't rely on it.
-- **Fonts.** The renderer has the Liberation fonts (metric-compatible with Arial, Times New Roman and Courier New) and
-  Noto Sans, Serif, CJK and Emoji. Any other typeface needs a web font: the fonts on your machine aren't there.
+  (its signed `downloads.docspring.com` links work), private addresses and `file://`. On `chromium` it prints once
+  the network is idle and fonts have loaded, so a slow or unreachable URL fails the render, and JavaScript runs, but
+  don't rely on it.
+- **Fonts.** The `chromium` renderer has the Liberation fonts (metric-compatible with Arial, Times New Roman and
+  Courier New) and Noto Sans, Serif, CJK and Emoji. Any other typeface needs a web font: the fonts on your machine
+  aren't there. On `standard`, load a web font for any typeface the design depends on.
 - **Signers fill in form fields.** With signature requests, `{% form_field tenant_name %}` (`kind:` `text`, `date`,
   `checkbox`, `radio`, `dropdown`, `signature`, `initials`, `date_signed`) is a field a signer fills in; without them it
   prints the field's value. Radio buttons sharing a field are one group, a tag for each `option: Card`. It needs a field on the template's field list: saving the code adds it, unless the API request sends
@@ -177,7 +244,7 @@ wrong.
 | `format`                                                     | `Letter`          | `Letter`, `Legal`, `Tabloid`, `Ledger`, `CR80`, `A0` to `A6`, or `Custom`  |
 | `width`, `height`                                            | `8.5in` by `11in` | Only for `Custom`. Leave `landscape` off and give them in your orientation |
 | `landscape`                                                  | `false`           |                                                                            |
-| `scale`                                                      | `1`               | Scales the body, such as `0.9`                                             |
+| `scale`                                                      | `1`               | Scales the body, such as `0.9`. Must be `1` on `standard`                  |
 | `print_background`                                           | `false`           | See below                                                                  |
 | `margin_top`, `margin_bottom`, `margin_left`, `margin_right` | `1in`             | A number with `in`, `cm`, `mm` or `px`                                     |
 
@@ -192,19 +259,22 @@ wrong.
 ## Headers and footers
 
 Chrome prints `header_html` and `footer_html` as separate small pages inside each page's top and bottom margins.
+`standard` puts them in the same places, as wide as the page and as tall as its margin, and their `<style>` tags apply
+only to them there too.
 
-- **They get the default CSS (Arial 12px) and the template's SCSS**, but not normalize.css, nor the body's `<link>`
-  tags, fonts or scripts. Liquid works in them with the same data.
+- **They get the default CSS (Arial 12px) and the template's SCSS**, but on `chromium` not normalize.css, nor the
+  body's `<link>` tags, fonts or scripts. Liquid works in them with the same data.
 - **They start at the paper's edge** and span its full width: pad them (`padding: 0 1in`) to line up with the body.
 - **They must fit in the margin.** A header taller than `margin_top` overlaps the body, and a `0in` margin leaves no
   room at all. Raise the margin.
 - **Page numbers:** `Page <span class="pageNumber"></span> of <span class="totalPages"></span>`.
-- **Images:** an `image` field's value and `{% template_image_url %}` are embedded for you. A plain `https://` image
-  URL doesn't load: use a `data:` URI.
-- **Fonts:** use an installed font, or one that the SCSS declares with `@font-face` and a base64 `data:` URL and that
-  the body also uses. **A header or footer that loads a stylesheet (`<link>`, `@import`) or uses a web font from a URL
-  fails the whole render**, with an `error_message` that starts "The header or footer couldn't be printed". A typed
-  `{% signature %}` loads a font, so keep it in the body.
+- **Images:** an `image` field's value and `{% template_image_url %}` are embedded for you. On `chromium` a plain
+  `https://` image URL doesn't load: use a `data:` URI.
+- **Fonts:** on `chromium`, use an installed font, or one that the SCSS declares with `@font-face` and a base64
+  `data:` URL and that the body also uses. **A `chromium` header or footer that loads a stylesheet (`<link>`,
+  `@import`) or uses a web font from a URL fails the whole render**, with an `error_message` that starts "The header
+  or footer couldn't be printed". A typed `{% signature %}` loads a font, so keep it in the body. On `standard` they
+  can link to stylesheets, fonts and images like the body.
 
 Read `references/print-css.md` before working on headers, footers, page breaks, long tables, fonts or a full-bleed
 design, and when a render fails or times out.
@@ -297,6 +367,7 @@ get the preview again for new ones. A preview is deleted an hour after it's made
 - `docspring-signature-requests`: sending templates for signing.
 - `docspring-embedded-forms`: forms that collect a template's data.
 - Docs: `https://docspring.com/docs/html-templates/overview/`,
+  `https://docspring.com/docs/html-templates/markdown/`,
   `https://docspring.com/docs/html-templates/liquid-filters/` and
   `https://docspring.com/docs/html-templates/create-with-the-api/`. For a page as Markdown, replace the trailing slash
   with `.md`. The API reference is `https://docspring.com/docs/api/`.

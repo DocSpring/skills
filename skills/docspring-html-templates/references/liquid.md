@@ -8,7 +8,7 @@ Liquid you know, with output checked against DocSpring's Liquid setup.
 - How data reaches Liquid
 - Lax mode in submissions, strict mode in the editor
 - DocSpring tags: `signature`, `initials`, `template_image_url`, `metadata`, `template`
-- DocSpring filters: `currency`, `delimited`, `pluralize`, `in_time_zone`
+- DocSpring filters: `currency`, `delimited`, `pluralize`, `in_time_zone`, `markdown`
 - Standard Liquid: what works and what trips people up
 - Images and barcodes
 - Patterns: line items, totals, optional sections, check boxes
@@ -113,18 +113,19 @@ Prints the template's ID (`tpl_...`), name, version and when it was published. A
 
 ## DocSpring filters
 
-| Filter         | Example                                                                   | Output             |
-| -------------- | ------------------------------------------------------------------------- | ------------------ |
-| `currency`     | `{{ 1234.5 \| currency }}`                                                | `$1,234.50`        |
-|                | `{{ 1234.5 \| currency: "€", ".", "," }}`                                 | `€1.234,50`        |
-|                | `{{ -5 \| currency: "$", ",", ".", "%u%n", "(%u%n)" }}`                   | `($5.00)`          |
-|                | `{{ 1234.5 \| currency: "R$", ".", ",", "%n %u" }}`                       | `1.234,50 R$`      |
-|                | `{{ 1.5 \| currency: "$", ",", ".", "%u%n", nil, 3 }}`                    | `$1.500`           |
-| `delimited`    | `{{ 1234567 \| delimited }}`                                              | `1,234,567`        |
-|                | `{{ 1000.45 \| delimited: ".", "," }}`                                    | `1.000,45`         |
-| `pluralize`    | `{{ count }} {{ count \| pluralize: "item" }}`                            | `2 items`          |
-|                | `{{ 1 \| pluralize: "city", "cities" }}`                                  | `city`             |
-| `in_time_zone` | `{{ "now" \| in_time_zone: "Europe/London" \| date: "%-d %B %Y %H:%M" }}` | The time in London |
+| Filter         | Example                                                                   | Output                          |
+| -------------- | ------------------------------------------------------------------------- | ------------------------------- |
+| `currency`     | `{{ 1234.5 \| currency }}`                                                | `$1,234.50`                     |
+|                | `{{ 1234.5 \| currency: "€", ".", "," }}`                                 | `€1.234,50`                     |
+|                | `{{ -5 \| currency: "$", ",", ".", "%u%n", "(%u%n)" }}`                   | `($5.00)`                       |
+|                | `{{ 1234.5 \| currency: "R$", ".", ",", "%n %u" }}`                       | `1.234,50 R$`                   |
+|                | `{{ 1.5 \| currency: "$", ",", ".", "%u%n", nil, 3 }}`                    | `$1.500`                        |
+| `delimited`    | `{{ 1234567 \| delimited }}`                                              | `1,234,567`                     |
+|                | `{{ 1000.45 \| delimited: ".", "," }}`                                    | `1.000,45`                      |
+| `pluralize`    | `{{ count }} {{ count \| pluralize: "item" }}`                            | `2 items`                       |
+|                | `{{ 1 \| pluralize: "city", "cities" }}`                                  | `city`                          |
+| `in_time_zone` | `{{ "now" \| in_time_zone: "Europe/London" \| date: "%-d %B %Y %H:%M" }}` | The time in London              |
+| `markdown`     | `{{ "Paid **in full**" \| markdown }}`                                    | `Paid <strong>in full</strong>` |
 
 - `currency` takes, in order: unit (default `$`), thousands delimiter (`,`), decimal separator (`.`), format (`%u%n`),
   negative format (`nil` keeps the default), precision (`2`, a number, not a string). It accepts numbers sent as
@@ -136,6 +137,10 @@ Prints the template's ID (`tpl_...`), name, version and when it was published. A
   so check the spelling; a blank one leaves the time in the account's time zone. Zone names are the IANA ones
   (`America/New_York`), or the names in the account settings (`Eastern Time (US & Canada)`):
   `https://docspring.com/docs/html-templates/liquid-timezones/`.
+
+- `markdown` converts a value's Markdown (GitHub Flavored, as in a Markdown template) to HTML, in any HTML template.
+  When the template escapes data (`html_escape_data`), HTML in the value prints as text. A single paragraph comes back
+  without its `<p>`, so it can go inside a sentence or a table cell.
 
 More examples: `https://docspring.com/docs/html-templates/liquid-filters/`.
 
