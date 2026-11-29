@@ -19,7 +19,7 @@ the same names), with recipes for the fields forms need most.
 
 | Value      | Meaning                                                                                      |
 | ---------- | -------------------------------------------------------------------------------------------- |
-| `page`     | The page number, from 1. A field added without one goes on page 1.                           |
+| `page`     | The page number in generated PDFs (the template's `page_list` order), from 1. Default 1.     |
 | `x`        | From the page's left edge to the field's left edge, in units. Every page is 2480 units wide. |
 | `y`        | From the top of the field's page down to the field's top edge, in units.                     |
 | `width`    | The field's width in units. A check mark is sized to the width.                              |

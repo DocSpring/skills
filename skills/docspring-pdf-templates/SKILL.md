@@ -3,7 +3,7 @@ name: docspring-pdf-templates
 description: Turns a user's PDF form into a working DocSpring PDF template. Creates it from a link or file, detects or imports its fields, checks them against page images, fixes names, types, positions, checkboxes and signature fields, test-fills the draft and publishes a version. Use when the user wants to make a PDF fillable with DocSpring, set up or fix a template's fields, replace a template's PDF, copy or move templates, or compare, publish or restore template versions, or when a project uses DocSpring (a docspring package, tpl_ template IDs, sync.api.docspring.com). Not for HTML templates, app code that generates PDFs or sending documents for signature (other DocSpring skills), or for filling or editing a PDF on disk without DocSpring.
 license: MIT
 metadata:
-  version: '1.12.0'
+  version: '1.12.1'
   author: DocSpring
 ---
 
@@ -23,7 +23,10 @@ it in. This skill takes the user's PDF to a template that fills in correctly, th
    the field's own `page`, and `y` is the field's top edge. A page is 2480 × its height ÷ its width units tall: about
    3209 for US Letter, 3508 for A4. In the images from `get_template_pages`, `preview_template` and
    `get_submission_pages` (992 pixels wide), units = pixels × 2.5. From PDF points: units = points × 2480 ÷ the page's
-   width in points (`document.page_dimensions`), about 4 units a point on Letter.
+   width in points (`document.page_dimensions`), about 4 units a point on Letter. Pages are numbered as generated PDFs
+   have them. A template whose pages were reordered, deleted or added to has a `page_list`: `page` 1 is the page
+   `page_list.pages[0]` names, `get_template_pages` shows the pages in that order (a blank page is white), and
+   `document.page_dimensions` still lists the PDF's own pages in the PDF's order.
 3. **Field names are the API's data keys.** Read them from `get_template` or `get_fields`; never guess. Renaming or
    removing a field, making it required or changing its type changes the data that callers must send.
 4. **A new field is a required `string` printed as text** unless you say otherwise. Send `required: false`, the

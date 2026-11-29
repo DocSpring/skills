@@ -70,38 +70,38 @@ Each callback gets an object with the `templateId`, plus:
 
 Pass `features: { ... }` to show or hide controls. These are cosmetic: see Capabilities for the real limits.
 
-| Feature                      | Default | Shows                                                                        |
-| ---------------------------- | ------- | ---------------------------------------------------------------------------- |
-| `showSettings`               | `true`  | The settings panel. Needs `embed_edit_allow_settings`.                       |
-| `showVersions`               | `true`  | Version publishing, restore and delete. Needs `embed_edit_allow_versioning`. |
-| `allowPdfReplacement`        | `true`  | Uploading a new PDF. Needs `embed_edit_allow_document_replacement`.          |
-| `showSchema`                 | `true`  | The JSON schema button                                                       |
-| `showFormSections`           | `true`  | The Sections button (the web form's sections)                                |
-| `showCode`                   | `false` | The Code button (model code for the template's data)                         |
-| `showFormLinks`              | `true`  | Links to the hosted form pages                                               |
-| `showHelp`                   | `true`  | The help link                                                                |
-| `showInvert`                 | `true`  | The Invert button for PDFs in dark mode                                      |
-| `showNewFieldTypePicker`     | `true`  | The toolbar's field type picker                                              |
-| `showPredefinedFields`       | `true`  | Predefined field controls                                                    |
-| `showWelcomeModal`           | `true`  | The welcome modal, each time the editor loads                                |
-| `showTemplateDefaultOptions` | `true`  | The template's default field settings                                        |
-| `showFieldDataType`          | `true`  | Field data type controls                                                     |
-| `showFieldRequired`          | `true`  | The Required checkbox                                                        |
-| `showFieldHidden`            | `true`  | Hidden field controls                                                        |
-| `showFieldStatic`            | `true`  | Static field controls                                                        |
-| `showFieldDefaultValue`      | `true`  | Default value controls                                                       |
-| `showFieldInfo`              | `true`  | Field title and description                                                  |
-| `showFieldRotation`          | `true`  | Rotation                                                                     |
-| `showFieldOpacity`           | `true`  | Opacity                                                                      |
-| `showFieldConditions`        | `true`  | Conditional display                                                          |
-| `showFieldDependencies`      | `true`  | Conditional logic (show, hide or require a field based on others)            |
-| `showFieldQrBarcode`         | `true`  | QR code and barcode options                                                  |
-| `showFieldDateOptions`       | `true`  | Date and time formats                                                        |
-| `showFieldMetadata`          | `true`  | Field metadata                                                               |
-| `showFieldFontAdvanced`      | `true`  | Advanced font controls                                                       |
-| `showFieldValidation`        | `true`  | Validation, such as length limits                                            |
-| `showFieldCombOptions`       | `true`  | Comb fields                                                                  |
-| `showFieldColorFromData`     | `true`  | Colors from submitted data                                                   |
+| Feature                      | Default | Shows                                                                                      |
+| ---------------------------- | ------- | ------------------------------------------------------------------------------------------ |
+| `showSettings`               | `true`  | The settings panel. Needs `embed_edit_allow_settings`.                                     |
+| `showVersions`               | `true`  | Version publishing, restore and delete. Needs `embed_edit_allow_versioning`.               |
+| `allowPdfReplacement`        | `true`  | Uploading a new PDF and changing its pages. Needs `embed_edit_allow_document_replacement`. |
+| `showSchema`                 | `true`  | The JSON schema button                                                                     |
+| `showFormSections`           | `true`  | The Sections button (the web form's sections)                                              |
+| `showCode`                   | `false` | The Code button (model code for the template's data)                                       |
+| `showFormLinks`              | `true`  | Links to the hosted form pages                                                             |
+| `showHelp`                   | `true`  | The help link                                                                              |
+| `showInvert`                 | `true`  | The Invert button for PDFs in dark mode                                                    |
+| `showNewFieldTypePicker`     | `true`  | The toolbar's field type picker                                                            |
+| `showPredefinedFields`       | `true`  | Predefined field controls                                                                  |
+| `showWelcomeModal`           | `true`  | The welcome modal, each time the editor loads                                              |
+| `showTemplateDefaultOptions` | `true`  | The template's default field settings                                                      |
+| `showFieldDataType`          | `true`  | Field data type controls                                                                   |
+| `showFieldRequired`          | `true`  | The Required checkbox                                                                      |
+| `showFieldHidden`            | `true`  | Hidden field controls                                                                      |
+| `showFieldStatic`            | `true`  | Static field controls                                                                      |
+| `showFieldDefaultValue`      | `true`  | Default value controls                                                                     |
+| `showFieldInfo`              | `true`  | Field title and description                                                                |
+| `showFieldRotation`          | `true`  | Rotation                                                                                   |
+| `showFieldOpacity`           | `true`  | Opacity                                                                                    |
+| `showFieldConditions`        | `true`  | Conditional display                                                                        |
+| `showFieldDependencies`      | `true`  | Conditional logic (show, hide or require a field based on others)                          |
+| `showFieldQrBarcode`         | `true`  | QR code and barcode options                                                                |
+| `showFieldDateOptions`       | `true`  | Date and time formats                                                                      |
+| `showFieldMetadata`          | `true`  | Field metadata                                                                             |
+| `showFieldFontAdvanced`      | `true`  | Advanced font controls                                                                     |
+| `showFieldValidation`        | `true`  | Validation, such as length limits                                                          |
+| `showFieldCombOptions`       | `true`  | Comb fields                                                                                |
+| `showFieldColorFromData`     | `true`  | Colors from submitted data                                                                 |
 
 `simplifyUI: true` sets these to `false`: `showSchema`, `showFormSections`, `showCode`, `showFormLinks`, `showHelp`, `showInvert`,
 `showWelcomeModal` and every `showField...` switch except `showFieldDataType` and `showFieldRequired`. Other switches in
@@ -116,7 +116,7 @@ dashboard. The server enforces them, and turns the matching feature off when one
 | --------------------------------------- | ----------------------------------------------------------------------------------------- |
 | `embed_edit_allow_settings`             | See and change settings: webhook and redirect URLs, encryption, public access, expiration |
 | `embed_edit_allow_versioning`           | Publish, restore, compare and delete versions                                             |
-| `embed_edit_allow_document_replacement` | Upload a replacement PDF                                                                  |
+| `embed_edit_allow_document_replacement` | Upload a replacement PDF, and reorder, delete and add pages                               |
 
 Without `embed_edit_allow_settings`, the editor gets sensitive settings (webhook URLs, the redirect URL, encryption
 passwords) as `null` or safe defaults. With any settings, the token can't change Embed Domains or the capabilities, lock
