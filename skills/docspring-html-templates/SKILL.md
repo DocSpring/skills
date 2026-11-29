@@ -3,7 +3,7 @@ name: docspring-html-templates
 description: Creates, restyles and fixes DocSpring HTML/CSS templates (Liquid HTML or Markdown, SCSS, headers, footers, page size and margins), previewing the draft after each change and checking its pages visually. Also rebuilds a DocSpring PDF template as an HTML template that takes the same data. Use when the user wants to design or edit a DocSpring HTML template, fix its layout, page breaks, fonts, images, headers, footers or page numbers, debug a Liquid or SCSS error on a submission, or move from a PDF template to HTML/CSS, or when a project has template_type "html", tpl_ IDs, a docspring package or sync.api.docspring.com. Not for fields on PDF templates (docspring-pdf-templates), app code that calls the API (docspring-api-integration), Shopify Liquid, or HTML-to-PDF with Puppeteer or other local tools.
 license: MIT
 metadata:
-  version: '1.12.1'
+  version: '1.13.0'
   author: DocSpring
 ---
 
@@ -145,7 +145,11 @@ with `create_html_template` or `update_template`. Set their types and make them 
 and `height`: an HTML template's fields are all on page 1, and their placement and style settings aren't used.
 
 - **A new field is required unless you send `required: false`.**
-- Name a nested value with `/` (`customer/email`) and the items of a list with `~` (`line_items/~/description`).
+- Name a nested value with `/` (`customer/email`) and the items of a list with `~` (`line_items/~/description`). A
+  list of plain values is `notes/~`.
+- When the data sends a list for each column (`{"sunday": ["1", "8"], "monday": ["2", "9"]}`), loop over one and read
+  the others at the loop's position: `{{ monday[forloop.index0] }}`. Each of them is a list field (`sunday/~`,
+  `monday/~`), and the loop's list decides how many rows there are.
 - A `date` field takes only `YYYY-MM-DD` (with `include_time`, an RFC 3339 date-time), and Liquid gets that string.
 - An optional value that a submission leaves out gets its field's `default`; without one, a `number` field gets `0`
   and a `boolean` field `false`. `0` is true in Liquid: test numbers with `{% if discount > 0 %}`.
@@ -211,7 +215,9 @@ These are what agents most often get wrong.
 - **Dates:** format the `YYYY-MM-DD` value with `date` (`{{ due_date | date: "%B %-d, %Y" }}`). The `date` filter
   reads `03/05/2026` as 3 May. `"now"` and times without an offset are in the server's time zone: convert them with
   `in_time_zone: "America/New_York"` before `date`. `in_time_zone` reads a time without an offset in the account's
-  time zone (US Eastern for templates created before 29 October 2026).
+  time zone (US Eastern for templates created before 29 October 2026). A language after the format writes the month
+  and day names in it: `{{ due_date | date: "%-d de %B de %Y", "pt" }}`, with `%OB` for a month on its own where the
+  language writes it differently (Russian "ноябрь 2026"). An unknown language fails the document.
 - **Images:** `<img src="{{ photo }}">` needs an `image` field named `photo`, sent as `{"url": "https://..."}` or
   `{"base64": "..."}`. For a fixed logo, use an image from the editor's Images tab
   (`{% template_image_url IMAGE_ID %}`), a public `https://` URL or a small `data:` URI. Wrap optional images in

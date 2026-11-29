@@ -126,11 +126,16 @@ Prints the template's ID (`tpl_...`), name, version and when it was published. A
 |                | `{{ 1 \| pluralize: "city", "cities" }}`                                  | `city`                          |
 | `in_time_zone` | `{{ "now" \| in_time_zone: "Europe/London" \| date: "%-d %B %Y %H:%M" }}` | The time in London              |
 | `markdown`     | `{{ "Paid **in full**" \| markdown }}`                                    | `Paid <strong>in full</strong>` |
+| `date`         | `{{ "2026-11-08" \| date: "%A, %-d de %B", "pt" }}`                       | `domingo, 8 de novembro`        |
 
 - `currency` takes, in order: unit (default `$`), thousands delimiter (`,`), decimal separator (`.`), format (`%u%n`),
   negative format (`nil` keeps the default), precision (`2`, a number, not a string). It accepts numbers sent as
   strings, but prints a non-number as it is (`"abc"` prints `$abc`).
 - `pluralize` prints only the word, not the count.
+- `date` takes a language code after its format (`"pt"`, `"fr"`, `"de-AT"`, `"zh-Hant"`; a region DocSpring has no
+  names for uses its language's) and writes `%B`, `%b`, `%A` and `%a` in it. `%OB` and `%Ob` are a month on its own,
+  which some languages write differently (Russian `%-d %B` is "8 ноября", `%OB %Y` "ноябрь 2026"). An unknown code
+  fails the document; a blank one prints English. Without a language, names are English.
 - `in_time_zone` takes `"now"`, `"today"`, or a date or time. Give times an offset (`2026-05-01T09:00:00Z`): a time
   without one is read in the account's time zone (templates created before 29 October 2026: US Eastern), and a date
   on its own can shift to the day before. An unknown zone name fails the document with an error that names the zone,

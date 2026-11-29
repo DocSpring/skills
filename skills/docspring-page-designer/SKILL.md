@@ -3,7 +3,7 @@ name: docspring-page-designer
 description: Creates and changes DocSpring page designs, templates whose PDFs DocSpring lays out from a JSON layout of sections, text with fields, images, tables, form fields and codes, which the Page Designer also edits. Covers the layout format, repeating sections and tables, conditions, the fields DocSpring adds, previews and publishing. Use when the user wants a PDF designed from their data (an invoice, certificate or letter) without HTML or a Word document, or to change a page design, or when a project has template_type "page_designer" or a layout with sections. Not for HTML templates (docspring-html-templates), Word documents (docspring-word-templates), existing PDFs (docspring-pdf-templates) or app code (docspring-api-integration).
 license: MIT
 metadata:
-  version: '1.12.1'
+  version: '1.13.0'
   author: DocSpring
 ---
 
@@ -71,6 +71,23 @@ The full reference, with every property, is `https://docspring.com/docs/page-des
 `https://docspring.com/docs/page-designer/layout-format.md`). Its JSON Schema is
 `https://docspring.com/schemas/page-designer/layout.v1.json`: read it before you use a property this skill doesn't
 show. DocSpring also checks what the schema can't, such as unique IDs and valid Liquid.
+
+Which part to use (each is described below):
+
+| To print                                                       | Use                                                                               |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| A value from the data                                          | A `field` node in rich text, with filters (`total \| currency`)                   |
+| A date in another language                                     | `issued_on \| date: "%-d de %B de %Y", "pt"`                                      |
+| A row for each entry of a list                                 | A `table`; its `sort`, `rows.condition` and `groups` order, filter and group rows |
+| A cell across columns, headings over columns, a totals row     | A column's `span`, the table's `headerGroups`, a column's `footer`                |
+| Several elements for each entry                                | A `repeat` section                                                                |
+| Text for each entry inside a text box or cell (a day's events) | A `repeat` block in the rich text, with an optional `sort`                        |
+| Text only for some data, or other text otherwise               | A `show_if` block in the rich text, with an optional `otherwise` block            |
+| A section or element only for some data                        | Its `condition`                                                                   |
+| A color that changes with the data                             | `rules` on a `textColor` or `highlight` mark, or a table's `rows.backgroundRules` |
+| A checkbox, image or code inside a line of text                | A `checkbox`, `image`, `qr_code` or `barcode` node in the rich text               |
+| A checkbox, image or code with its own place                   | The `checkbox`, `image`, `qr_code` or `barcode` element                           |
+| Something no other element can do                              | An `html` element                                                                 |
 
 ```json
 {
@@ -162,30 +179,58 @@ show. DocSpring also checks what the schema can't, such as unique IDs and valid 
 ### Text and fields
 
 A text box's `content` (and a table cell's) is a `doc` with blocks: `paragraph` (with `attrs` `align`, `lineHeight`,
-`spaceBefore`, `spaceAfter`), `bullet_list` and `ordered_list` (of `list_item`s holding blocks). A paragraph holds
-`text`, `hard_break` and `field` nodes, each with optional `marks`: `bold`, `italic`, `underline`, `strike`, `link`,
-`fontFamily`, `fontSize`, `textColor`, `highlight`.
+`spaceBefore`, `spaceAfter`), `bullet_list` and `ordered_list` (of `list_item`s holding blocks), and `repeat`, which
+prints its blocks once for each entry of the array at `source`, named `as` inside it:
+`{ "type": "repeat", "attrs": { "source": "day.events", "as": "event" }, "content": [ ...blocks ] }`. Its optional
+`attrs.sort` orders the entries with a table's sort rules (`[{ "by": "event.priority", "order": "desc" }]`). A
+`show_if` block prints its blocks only when its condition is true, and an `otherwise` block as its last block prints
+when it's false:
+`{ "type": "show_if", "attrs": { "condition": "day.holiday != blank" }, "content": [ ...blocks, { "type": "otherwise", "content": [ ...blocks ] } ] }`.
+Use it for text in a box or cell that only some data has; a whole element or section takes a `condition`. A paragraph holds
+`text`, `hard_break` and `field` nodes and pictures (below), each with optional `marks`: `bold`, `italic`, `underline`, `strike`, `link`,
+`fontFamily`, `fontSize`, `textColor`, `highlight`. A `textColor` or `highlight` can change with the data:
+`{ "color": "#333333", "rules": [{ "condition": "item.amount < 0", "color": "#c00000" }] }` takes the first true rule's
+color, else `color` (none when it's `null`).
 
 - **A field** is `{ "type": "field", "attrs": { "expression": "customer.name" } }`: a Liquid expression without the
   braces, a path into the data with optional filters, such as `total | currency` or
-  `issued_on | date: "%B %-d, %Y"`. The filters are the HTML templates' (Liquid's standard filters plus `currency`,
+  `issued_on | date: "%B %-d, %Y"`, or `issued_on | date: "%-d de %B", "pt"` for the names in another language. The filters are the HTML templates' (Liquid's standard filters plus `currency`,
   `delimited`, `pluralize` and `in_time_zone`: `https://docspring.com/docs/html-templates/liquid-filters/`). An
   unknown filter fails the submission.
-- **Inside a `repeat` section or a table**, the entry's `as` name reaches its values: `item.description`. Don't name
-  it `forloop`, `true`, `nil`, `empty`, `blank`, `and`, `or` or `contains`.
+- **Inside a `repeat` section, a table or a `repeat` block**, the entry's `as` name reaches its values:
+  `item.description`. Don't name it `forloop`, `true`, `nil`, `empty`, `blank`, `and`, `or` or `contains`.
 - **Text that doesn't fit**: `overflow` `grow` (the default) grows the box and pushes what's below it down, `shrink`
   makes the text smaller down to `minFontSize`, and `fixed` cuts it off. Use `shrink` for one-line values in a fixed
   place, such as a name on a certificate.
+- **Pictures in a line**: a paragraph can hold `image`, `checkbox`, `qr_code` and `barcode` nodes, sized in points
+  and read in the loops around them, such as a tick box before each task:
+  `{ "type": "checkbox", "attrs": { "checked": "task.done", "size": 9 } }`. An image's `attrs` are `source` (as an
+  image box's), `width`, `height` and `scaleType`; a checkbox's `checked`, `size`, `mark` and `color`; a QR code's
+  `value` (text and field nodes), `size`, `color` and `background`; a barcode's `value`, `symbology`, `width` and
+  `height`. Use one for a picture that belongs in the text, and an element for one with its own place on the page.
+  Details: `https://docspring.com/docs/page-designer/layout-format/rich-text/#pictures-in-text`.
 
 ### Tables
 
 A table has a row for each entry of the array at `source`, named `as` in its cells, and continues onto the next page.
 Name `as` with the singular of the list (`line_items` → `line_item`, `sales` → `sale`), as the editor does.
-`columns` (1 to 30) are `{ "id", "width", "align", "header", "cell" }`, where `width` is the column's share and
-`header` and `cell` are rich text. `header` (`background`, `font`, `repeat`, on by default), `rows` (`background`,
-`alternateBackground`, `keepTogether`), `border` and `cellPadding` style it. In a vertical stack, give it
-`"width": null, "height": null` to fill the width and grow with its rows. A table's cells can't hold another list:
-use a `repeat` section with a table inside for lists within lists.
+`columns` (1 to 30) are `{ "id", "width", "align", "verticalAlign", "header", "cell" }`, where `width` is the
+column's share, `verticalAlign` (`top`, `middle` when left out, or `bottom`) places the column's cells in a taller row,
+and `header` and `cell` are rich text. `header` (`background`, `font`, `repeat`, on by default), `rows` (`background`,
+`alternateBackground`, `keepTogether`, and `backgroundRules`, `[{ "condition": "item.overdue", "color": "#fde2e2" }]`, the
+first true one over the others), `border` and `cellPadding` style it. In a vertical stack, give it
+`"width": null, "height": null` to fill the width and grow with its rows.
+
+- **A list in each row** (each day's events in a calendar): put a `repeat` block in the cell, with a `source` that
+  reads the row's entry (`week.sunday.events`), and give the column `"verticalAlign": "top"` so the lists start at the
+  top of their cells. It prints nothing for an empty list (`[]`); a missing list fails the
+  submission, since its field is required.
+- **A list for each column** (`{"sunday": ["1", "8"], "monday": ["2", "9"]}`, as some no-code tools send): set
+  `source` to one of them and read the others at the row's position, `monday[forloop.index0]`. Send them with the same
+  number of entries: the `source` list decides the rows.
+- **Not both at once:** a `repeat` block's `source` is a path, never a list read at a position
+  (`monday[forloop.index0].events` is refused). For lists inside each day, ask for a list of rows. Inside a `repeat`
+  block in a cell, `forloop` is the block's loop and `forloop.parentloop` the table's.
 
 - **Which rows, in what order:** `rows.condition` keeps only the entries it's true for (`item.quantity > 0`). `sort`
   is up to 3 `{ "by", "order" }` rules (`asc` or `desc`), each an expression of the entry; numbers (and text like
@@ -194,6 +239,12 @@ use a `repeat` section with a table inside for lists within lists.
 - **Groups:** `groups` (`{ "by", "header", "background", "font" }`) puts rows with the same `by` value together under
   a heading row across the table, whose rich text `header` reads the group's first entry (`item.category`). Groups
   come in the order of their first rows, so sort by the same value first.
+- **Cells across columns:** a column's `span` (`{ "columns": 3, "condition": "item.price == blank" }`) makes its
+  cell cover the next columns too (its own included, up to the last column), in every row or only where the
+  condition on the entry is true. A column inside another's span has no span. No cell spans rows.
+- **Header groups:** `headerGroups` (`[{ "columns": 1, "content": doc }, { "columns": 3, "content": doc, "align": "center" }]`)
+  puts headings above the header row, left to right, each across its columns, with the header's style. They can't
+  cover more columns than the table has; columns after the last group get an empty heading.
 - **Totals:** a column's `footer` (rich text) goes in a last row, styled by the table's `footer`
   (`background`, `font`). It reads the data, not an entry: `line_items | sum: "amount" | currency`. `sum` reads
   `"1,250.50"`, `"$40"` and `"12%"` as numbers and a blank amount as nothing; other text fails the submission.
@@ -298,7 +349,11 @@ the other elements can't do. Prefer the other elements: the user edits those in 
 
 A section's or element's `condition` is a Liquid condition, and it appears only when that's true:
 `"condition": "customer.vip"`, `"condition": "total > 100 and status == \"paid\""`. A repeated `item` can't have its
-own: put it on the `repeat` section. To hide something without deleting it, set `"hidden": true`.
+own: put it on the `repeat` section. To hide something without deleting it, set `"hidden": true`. The same conditions
+pick a table's rows (`rows.condition`), colors (`rules`, `rows.backgroundRules`), a cell's span (`span.condition`),
+a checkbox's tick (`checked`) and text in a `show_if` block. Values in a condition can have filters
+(`line_items | sum: "amount" > 1000`), each worked out only when Liquid gets to it. `and` and `or` take no
+parentheses and group from the right: `a and b or c` is `a and (b or c)`.
 
 ## Fields and data
 
@@ -308,6 +363,8 @@ them.
 - `customer.name` adds `customer/name`, sent as `{"customer": {"name": "Jane Doe"}}`.
 - A table or `repeat` over `line_items` with `item.price` adds `line_items/~/price`, sent as
   `{"line_items": [{"price": 12.5}]}`.
+- A list read at a position, `monday[forloop.index0]` or `notes[0]`, adds a list field `monday/~`, sent as
+  `{"monday": ["2", "9"]}`.
 - Types come from how the layout uses a value: a first filter of `date` or `in_time_zone` makes a `date`, a number
   filter (`currency`, `round`, `plus`) or a comparison with a number makes a `number`, a value used on its own as a
   condition makes a `boolean`, and an image's field an `image`. Anything else is a `string`: fix its `type` with `update_fields`.

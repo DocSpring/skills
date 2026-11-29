@@ -3,7 +3,7 @@ name: docspring-word-templates
 description: Creates and fixes DocSpring Word templates, Word documents (.docx) with Liquid tags that DocSpring fills in with submission data to make Word documents or PDFs. Covers tags (values, filters, conditions, loops over table rows, pictures, signatures, barcodes), the fields DocSpring adds from them, replacing the document, previews and output formats. Use when the user wants to turn a Word document into a DocSpring template, add or fix its tags, find out why a Word template's submission failed, or get Word documents or PDFs from one, or when a project has template_type "docx", output_format, tpl_ IDs or a docspring package. Not for Word files DocSpring doesn't fill in (use a general Word skill), HTML templates (docspring-html-templates), PDF templates (docspring-pdf-templates) or app code that calls the API (docspring-api-integration).
 license: MIT
 metadata:
-  version: '1.12.1'
+  version: '1.13.0'
   author: DocSpring
 ---
 
@@ -85,7 +85,8 @@ The full reference is `https://docspring.com/docs/word-templates/tags/`. These a
 - **Filters** are the HTML templates' filters (`https://docspring.com/docs/html-templates/liquid-filters/`): Liquid's
   standard filters plus `currency`, `delimited`, `pluralize` and `in_time_zone`. Shopify's `money` and `json` don't
   exist, and an unknown filter fails the submission. Format dates with `date`:
-  `{{ due_date | date: "%B %-d, %Y" }}`.
+  `{{ due_date | date: "%B %-d, %Y" }}`, or in another language with a language code after the format:
+  `{{ due_date | date: "%-d de %B de %Y", "pt" }}`.
 - **Tags:** `if`, `elsif`, `else`, `unless`, `case`, `for` (with `break`, `continue` and `forloop`), `assign` and
   `comment`, and DocSpring's picture, `metadata` and `template` tags. Others, such as `capture`, `cycle`, `tablerow`,
   `raw`, `include` and `render`, fail the submission.
@@ -145,6 +146,8 @@ replaced. You don't need `add_fields` for values the tags use.
 - `{{ customer.name }}` adds `customer/name`, sent as `{"customer": {"name": "Jane Doe"}}`.
 - `{% for item in line_items %}` with `{{ item.price }}` inside adds `line_items/~/price`, sent as
   `{"line_items": [{"price": 12.5}]}`.
+- For data with a list for each column (`{"sunday": ["1", "8"], "monday": ["2", "9"]}`), loop over one in the row
+  and read the others at the loop's position: `{{ monday[forloop.index0] }}` adds a list field `monday/~`.
 - Picture tags add `image`, `signature`, `initials` and `barcode` fields.
 - A value formatted with `date` becomes a `date` field, and one used with `currency` or `times` a `number` field.
   Every other value is a `string` field: fix its `type` with `update_fields` (`boolean` for a value that only
