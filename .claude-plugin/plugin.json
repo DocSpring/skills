@@ -1,6 +1,6 @@
 {
   "name": "docspring",
-  "version": "1.13.1",
+  "version": "1.13.2",
   "description": "Fill PDF and Word templates, generate PDFs from HTML templates and collect e-signatures with DocSpring's skills and MCP server.",
   "author": {
     "name": "DocSpring",
@@ -22,7 +22,7 @@
     "mcp"
   ],
   "mcpServers": "./.mcp.json",
-  "icon": "./icon.png",
+  "icon": "./.claude-plugin/icon.png",
   "displayName": "DocSpring",
   "privacyPolicyUrl": "https://docspring.com/privacy",
   "supportUrl": "https://docspring.com/contact",

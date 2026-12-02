@@ -134,7 +134,7 @@ try {
 ## C#
 
 ```bash
-dotnet add package DocSpring.Client
+dotnet add package DocSpring.Client --version 4.2.0
 ```
 
 ```csharp

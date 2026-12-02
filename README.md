@@ -93,6 +93,26 @@ plugin, and what each access level allows: [MCP server setup](https://docspring.
 The skills are Markdown instructions. There are no scripts, hooks or binaries, and no telemetry. The only network
 endpoints are the two MCP servers above, which the agent connects to after you sign in.
 
+## Packages the skills may install
+
+The plugin installs nothing by itself. Some skills have the agent install a package, always one of these, from the
+source named here:
+
+- **The DocSpring CLI**, `docspring`: the `docspring` skill offers to install it when it isn't there, and installs it
+  only if you agree. From Homebrew, our tap `docspring/tap`
+  ([DocSpring/homebrew-tap](https://github.com/DocSpring/homebrew-tap)), or another way from the
+  [CLI docs](https://docspring.com/docs/cli/) (its installers, or crates.io `docspring-cli`).
+- **DocSpring's API clients**, added to your project's dependencies by `docspring-api-integration` when it writes code
+  that calls the API, at the 4.x versions the skill pins: npm `docspring-ts` and `docspring`, PyPI `docspring`,
+  RubyGems `docspring`, Packagist `docspring/docspring`, the Go module `github.com/docspring/docspring-go/v4`, Maven
+  `com.docspring:DocSpring`, NuGet `DocSpring.Client`, Hex `docspring` and crates.io `docspring`. Their source is
+  in DocSpring's GitHub organization (`DocSpring/docspring-<language>`).
+- **Libraries the generated code and its tests use**, which `docspring-api-integration` adds to your project's
+  dependencies alongside the client: npm `tsx` (at a pinned version), `ajv`, `ajv-formats` and `ajv-draft-04`; PyPI
+  `jsonschema`; RubyGems `dry-struct`, `dry-types` and `json_schemer`; crates.io `serde`, `serde_json` and `tokio`.
+
+Your project's lockfile pins the exact version and checksum of each package added to it.
+
 ## Feedback the agent sends to DocSpring
 
 When something in DocSpring gets in the agent's way (a confusing error, a missing feature, a bug it had to work

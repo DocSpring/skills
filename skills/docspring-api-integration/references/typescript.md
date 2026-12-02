@@ -25,7 +25,9 @@ one (`createSubmission(templateId, body, undefined, false)`). Every model proper
 
 ## Generate the types and schema
 
-`scripts/docspring-codegen.ts`, run with `npx tsx scripts/docspring-codegen.ts` (add `--check` in CI):
+`scripts/docspring-codegen.ts`. Add tsx to the project once, at a pinned version
+(`npm install --save-dev --save-exact tsx@4.23.15`), then run it with `npx tsx scripts/docspring-codegen.ts` (add
+`--check` in CI):
 
 ```ts
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
