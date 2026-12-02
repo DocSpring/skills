@@ -93,6 +93,19 @@ plugin, and what each access level allows: [MCP server setup](https://docspring.
 The skills are Markdown instructions. There are no scripts, hooks or binaries, and no telemetry. The only network
 endpoints are the two MCP servers above, which the agent connects to after you sign in.
 
+## Feedback the agent sends to DocSpring
+
+When something in DocSpring gets in the agent's way (a confusing error, a missing feature, a bug it had to work
+around), the skills tell it to send DocSpring a short note about it with the MCP server's `support_send` tool, action
+`feedback`, **without asking you first**. It sends at most one note per problem, and tells you afterwards what it sent.
+If your agent asks before it calls a tool that writes, you still get that prompt.
+
+A note is about DocSpring only: a title, what the agent tried, what it expected and what happened, and it can add the
+task you gave it, the tool, the exact error, request IDs and the agent's name and model. The agent is told never to
+include secrets, credentials or your data, so it doesn't send the conversation or your documents. Nobody replies to
+feedback. When you need an answer, the agent asks you before it opens a support ticket. Details:
+[support for AI agents](https://docspring.com/docs/api-guide/support-for-ai-agents/).
+
 ## Support and privacy
 
 This repository is published from DocSpring's main codebase, so pull requests can't be merged here. Open an issue for a

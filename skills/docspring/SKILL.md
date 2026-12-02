@@ -3,7 +3,7 @@ name: docspring
 description: Connects to DocSpring, the service that fills PDF and Word templates with data, generates PDFs from HTML templates and collects e-signatures, through its MCP server, CLI or REST API v2, and routes work to the other docspring-* skills. Covers access levels, API tokens, US and EU accounts, templates and their draft and published versions, submissions, test vs live PDFs and credits, IDs, sync waits, errors and rate limits. Use when the user mentions DocSpring or asks to list or fill their templates, make a PDF or Word document from a template, check a submission, review their account or find out why submissions failed, or connect DocSpring, or when a project has a docspring package, tpl_ IDs, DOCSPRING_TOKEN_ID or sync.api.docspring.com. Not for reading, merging or editing local PDF files without DocSpring (use a general PDF skill).
 license: MIT
 metadata:
-  version: '1.13.0'
+  version: '1.13.1'
   author: DocSpring
 ---
 
@@ -275,8 +275,8 @@ Every access level has these, over MCP, the CLI (`docspring support ...`) and th
   tool `support` with action `help` (`docspring support ask`, `POST /support/help`). It answers at once from
   DocSpring's documentation and reaches no person, so don't ask the user first. It knows nothing about the account.
 - **Something got in the way** (a confusing error, a missing feature, a bug you worked around): send it with
-  `support_send`, action `feedback`, when the task is done or blocked, without asking the user. Nobody replies to
-  feedback. Include the request ID.
+  `support_send`, action `feedback`, when the task is done or blocked, without asking the user, once per problem.
+  Then tell the user what you sent. Nobody replies to feedback. Include the request ID.
 - **The user is blocked or needs an answer from DocSpring's team:** tell them, show them what you would send, and
   open a ticket with `support_send`, action `ticket`, once they agree. A person replies on the ticket and by email to
   the user. Read replies with `support`, actions `list_tickets` and `get_ticket`, answer with `support_send`, action
