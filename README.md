@@ -5,16 +5,17 @@ Word templates, generates PDFs from HTML templates and collects e-signatures. Th
 with DocSpring, and the plugin connects the agent to the DocSpring MCP server, which works with your account after you
 sign in.
 
-| Skill                          | What it does                                                                                       |
-| ------------------------------ | -------------------------------------------------------------------------------------------------- |
-| `docspring`                    | Connects to DocSpring and finds your templates, fills them, makes test PDFs and routes to the rest |
-| `docspring-pdf-templates`      | Turns a PDF form into a template: AI field detection, checking fields against the pages, versions  |
-| `docspring-html-templates`     | Designs and fixes HTML/CSS templates, rendering a test PDF after each change to check the pages    |
-| `docspring-word-templates`     | Turns Word documents into templates: tags, loops over table rows, pictures, Word or PDF output     |
-| `docspring-page-designer`      | Designs page designs from a JSON layout: sections, text with fields, tables, images, previews      |
-| `docspring-api-integration`    | Writes app code with DocSpring's API clients: typed models, generating PDFs, webhooks, errors      |
-| `docspring-signature-requests` | Sends templates for signature, makes signing links and embeds signing in your app                  |
-| `docspring-embedded-forms`     | Embeds DocSpring forms and the template editor in your web app                                     |
+| Skill                          | What it does                                                                                             |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| `docspring`                    | Connects to DocSpring and finds your templates, fills them, makes test PDFs and routes to the rest       |
+| `docspring-pdf-templates`      | Turns a PDF form into a template: AI field detection, checking fields against the pages, versions        |
+| `docspring-html-templates`     | Designs and fixes HTML/CSS templates, rendering a test PDF after each change to check the pages          |
+| `docspring-word-templates`     | Turns Word documents into templates: tags, loops over table rows, pictures, Word or PDF output           |
+| `docspring-page-designer`      | Designs page designs from a JSON layout: sections, text with fields, tables, images, previews            |
+| `docspring-api-integration`    | Writes app code with DocSpring's API clients: typed models, generating PDFs, webhooks, errors            |
+| `docspring-signature-requests` | Sends templates for signature, makes signing links and embeds signing in your app                        |
+| `docspring-embedded-forms`     | Embeds DocSpring forms and the template editor in your web app                                           |
+| `docspring-pdf-tools`          | Splits, rotates, encrypts, watermarks, numbers and compresses PDFs, and converts HTML or Markdown to PDF |
 
 ## Install
 

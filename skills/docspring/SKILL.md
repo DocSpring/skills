@@ -18,8 +18,8 @@ next.
 
 1. **Make test PDFs unless the user asks for a real document.** Pass `test: true`. Test PDFs are free and watermarked;
    live PDFs use the account's credits. The REST API makes a live PDF when `test` is left out, so always send it.
-   Combining PDFs (`combine_pdfs`, `POST /combined_pdfs`) has no test mode and always uses credits: tell the user
-   before you combine.
+   Combining PDFs (`combine_pdfs`, `POST /combined_pdfs`) and the PDF tools (`split_pdf`, `POST /jobs/split_pdf` and
+   the rest) have no test mode and always use credits: tell the user before you combine or run many jobs.
 2. **Edits change the template's draft.** Until a template's first `publish_version`, submissions use its draft, so
    every edit reaches them at once. Once a version is published, submissions use the latest published version, and
    draft changes reach them only after the next `publish_version`. Check edits with `version: "draft"` (a test needs
@@ -51,15 +51,16 @@ as https://docspring.com/docs/mcp/ explains.
 The user signs in to DocSpring in the browser (OAuth, no API token) and chooses the access. You only see the tools it
 allows:
 
-- **Read only** (`read`): look at templates, fields, page images, versions, folders and submissions
+- **Read only** (`read`): look at templates, fields, page images, versions, folders, submissions and jobs
   (`list_templates`, `get_template`, `get_template_schema`, `get_template_pages`, `list_submissions`,
-  `get_submission`), email actions and email domains (`list_email_actions`, `list_email_domains`), and check data with
+  `get_submission`, `list_jobs`, `get_job`), email actions and email domains (`list_email_actions`, `list_email_domains`), and check data with
   `validate_data`.
 - **Read and write** (adds `write`): create and edit templates and fields, `publish_version`, manage folders,
   `generate_pdf`, `generate_pdfs`, `combine_pdfs`, `get_submission_pages`, `generate_submission_files`,
-  `create_signature_request`, `add_email_domain` and `verify_email_domain`.
+  `create_signature_request`, `add_email_domain`, `verify_email_domain`, and the PDF tools (`split_pdf`,
+  `watermark_pdf`, `pdf_to_images` and the rest).
 - **Full access** (adds `delete` and `integrations`): `delete_template`, `delete_version`, `delete_folder`,
-  `expire_submission` and `delete_email_domain`, which can't be undone (confirm with the user first); `list_webhooks`,
+  `expire_submission`, `delete_job` and `delete_email_domain`, which can't be undone (confirm with the user first); `list_webhooks`,
   `create_webhook`, `update_webhook` and `delete_webhook`; and `create_email_action`, `update_email_action`,
   `delete_email_action`, `customize_email_action`, `reset_email_action_customization` and `send_test_email`. To
   change an account email action for one template, use `customize_email_action`, not a new email action. The webhook
@@ -165,6 +166,9 @@ is the US.
   (`cfi_...`, PDFs the user uploaded) or URLs.
 - **Signature request** (`srq_...`): one signer's request to fill in and sign a submission. The PDF is made once
   everyone has signed.
+- **Job** (`job_...`): one run of a PDF tool (split, rotate, encrypt, watermark, page images...), with the files it
+  made. Its files are deleted when it expires: by the account's expiry setting for the PDF tools (a day for new
+  accounts), or by its own `expires_in`.
 - **Webhook** (`whk_...`): a URL that DocSpring sends a signed `POST` to for each event, such as `submission.processed`.
 - **Request ID** (`req_...`): the `request_id` in every error. Include it in feedback and support tickets.
 
@@ -208,8 +212,8 @@ naming them.
 ## Test PDFs, live PDFs and credits
 
 - Test PDFs are free, watermarked, and never blocked by a low balance.
-- Live PDFs use credits. So do combined PDFs (always), each signer asked to sign or initial (charged with the final
-  PDF), AI field setup beyond the account's free AI pages for the month (`detect_fields` on `create_pdf_template`), and
+- Live PDFs use credits. So do combined PDFs and PDF tool jobs (always), each signer asked to sign or initial
+  (charged with the final PDF), AI field setup beyond the account's free AI pages for the month (`detect_fields` on `create_pdf_template`), and
   PDFs kept longer than 30 days. Don't quote prices: link https://docspring.com/docs/billing/how-credits-work/
 - Accounts on a plan bought before prepaid credits keep that plan's monthly PDF allowance instead.
 - Out of credits, a live request gets HTTP 402 `insufficient_credits`. The record is saved and is processed
@@ -327,6 +331,10 @@ Load the skill for the task. If it isn't installed, read its docs page instead.
   Docs: https://docspring.com/docs/forms/signature-requests/
 - **`docspring-embedded-forms`**: embed web forms or visual forms in the user's site, or embed the template editor.
   Docs: https://docspring.com/docs/guides/embedded-forms/embedded-web-forms/
+- **`docspring-pdf-tools`**: split a PDF, extract or rotate pages, encrypt or decrypt,
+  watermark, add page numbers, compress, flatten, render pages as images, make a PDF from images, extract text, or
+  convert HTML or Markdown to a PDF without a template. Every job uses credits. Docs:
+  https://docspring.com/docs/api-guide/pdf-tools/
 
 Stay in this skill for quick account work over the MCP server: finding templates and submissions, a test PDF or a
 batch, combining PDFs, folders (`list_folders`, `create_folder`, `move_template`), webhooks and email actions.
