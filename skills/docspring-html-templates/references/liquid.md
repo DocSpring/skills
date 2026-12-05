@@ -67,7 +67,7 @@ The tag prints a signature value, one of:
 - `{"text": {"name": "Jane Doe", "typeface": "Dancing Script"}}`: printed as
   `<span class="signature-text">Jane Doe</span>` in that Google font, after a `<link>` that loads it. With a
   `signature` field, the typeface must be one of Dancing Script, Satisfy, Cookie, Great Vibes, Caveat, Sunshiney,
-  Sedgwick Ave, Sacramento or Lovtony Script.
+  Sedgwick Ave, Sacramento or Mrs Saint Delafield.
 
 Options go after the field name, separated by commas: `width` and `height` for image signatures, and `font-size`
 (default `16px`), `font-weight` (`normal`) and `color` (`black`) for text signatures. They become inline styles, so

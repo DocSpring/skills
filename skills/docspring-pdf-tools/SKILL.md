@@ -3,7 +3,7 @@ name: docspring-pdf-tools
 description: Runs DocSpring's PDF tools as jobs, through the MCP server or API v2 (POST /jobs/<tool>). Splits PDFs, extracts, reorders or rotates pages, encrypts and decrypts, watermarks, adds page numbers, compresses, flattens, renders pages as images, makes a PDF from images, extracts text, and converts HTML or Markdown to PDF. Covers sending files (links, local uploads, submissions, chaining jobs), page ranges, limits, passwords, waiting, expiry and credits. Use when the user asks DocSpring to split, rotate, password-protect, unlock, watermark, number, compress, flatten or convert a PDF, or to turn HTML or Markdown into a PDF without a template, or when code calls /api/v2/jobs or has job_ IDs. Not for merging PDFs (combine_pdfs, in the docspring skill), HTML templates filled with data (docspring-html-templates) or changing a PDF on disk without DocSpring (use a general PDF skill).
 license: MIT
 metadata:
-  version: '1.13.2'
+  version: '1.13.3'
   author: DocSpring
 ---
 
