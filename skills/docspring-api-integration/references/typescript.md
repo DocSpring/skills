@@ -406,11 +406,14 @@ test('DocSpring accepts our invoice data', async () => {
 
 ## JavaScript
 
-- `npm install "docspring@^4.2"`, then `const DocSpring = require("docspring"); const docspring = new DocSpring.Client();`
+- `npm install "docspring@^4.9"`, then `const DocSpring = require("docspring"); const docspring = new DocSpring.Client();`
 - Optional arguments go in an options object: `createSubmission(templateId, body, { version: "1", wait: false })`,
   `getTemplateSchema(templateId, { version: "1" })`, `getTemplateModelCode(templateId, "javascript", { version: "1" })`,
   `validateSubmission(templateId, body, { version: "1" })`.
-- A failed call rejects with a plain object, not an `Error`: `err.status`, `err.body` (the parsed error body) and
-  `err.response.headers["retry-after"]`. The client's own request check rejects with `DocSpring.ValidationError`.
+- A failed call rejects with `DocSpring.ApiError`: `err.message`, `err.status`, `err.body` (the parsed error body) and
+  `err.response.headers["retry-after"]`. A request that didn't complete has no `status`. The client's own request
+  check rejects with `DocSpring.ValidationError`.
+- Calls wait for the API's answer, so a slow PDF gets the API's `polling_timeout` 504 with its ID. Versions before
+  4.9 gave up after 60 seconds, and a retry made a second PDF: on those, set `docspring.apiClient.timeout = 0`.
 - The `javascript` model code is quicktype's runtime converters (`Convert.to<Name>(json)`), with no types. The schema
   test above does the same check, so the schema file is enough.
