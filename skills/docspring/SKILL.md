@@ -3,7 +3,7 @@ name: docspring
 description: Connects to DocSpring, the service that fills PDF and Word templates with data, generates PDFs from HTML templates and collects e-signatures, through its MCP server, CLI or REST API v2, and routes work to the other docspring-* skills. Covers access levels, API tokens, US and EU accounts, templates and their draft and published versions, submissions, test vs live PDFs and credits, IDs, sync waits, errors and rate limits. Use when the user mentions DocSpring or asks to list or fill their templates, make a PDF or Word document from a template, check a submission, review their account or find out why submissions failed, or connect DocSpring, or when a project has a docspring package, tpl_ IDs, DOCSPRING_TOKEN_ID or sync.api.docspring.com. Not for reading, merging or editing local PDF files without DocSpring (use a general PDF skill).
 license: MIT
 metadata:
-  version: '1.13.3'
+  version: '1.14.0'
   author: DocSpring
 ---
 
@@ -53,8 +53,8 @@ allows:
 
 - **Read only** (`read`): look at templates, fields, page images, versions, folders, submissions and jobs
   (`list_templates`, `get_template`, `get_template_schema`, `get_template_pages`, `list_submissions`,
-  `get_submission`, `list_jobs`, `get_job`), email actions and email domains (`list_email_actions`, `list_email_domains`), and check data with
-  `validate_data`.
+  `get_submission`, `list_jobs`, `get_job`), email actions, email domains and Slack notifications
+  (`list_email_actions`, `list_email_domains`, `list_slack_notifications`), and check data with `validate_data`.
 - **Read and write** (adds `write`): create and edit templates and fields, `publish_version`, manage folders,
   `generate_pdf`, `generate_pdfs`, `combine_pdfs`, `get_submission_pages`, `generate_submission_files`,
   `create_signature_request`, `add_email_domain`, `verify_email_domain`, and the PDF tools (`split_pdf`,
@@ -62,8 +62,13 @@ allows:
 - **Full access** (adds `delete` and `integrations`): `delete_template`, `delete_version`, `delete_folder`,
   `expire_submission`, `delete_job` and `delete_email_domain`, which can't be undone (confirm with the user first); `list_webhooks`,
   `create_webhook`, `update_webhook` and `delete_webhook`; and `create_email_action`, `update_email_action`,
-  `delete_email_action`, `customize_email_action`, `reset_email_action_customization` and `send_test_email`. To
-  change an account email action for one template, use `customize_email_action`, not a new email action. The webhook
+  `delete_email_action`, `customize_email_action`, `reset_email_action_customization` and `send_test_email`; and
+  `update_slack_notification`, `delete_slack_notification`,
+  `customize_slack_notification`, `reset_slack_notification_customization` and `send_test_slack_message`. To change
+  an account email action or Slack notification for one template, use `customize_email_action` or
+  `customize_slack_notification`, not a new one. No tool adds a Slack notification or takes its webhook URL: the
+  user adds one in DocSpring (**Integrations**, then **Slack**: **Add to Slack** or a webhook URL, or a template's
+  **Slack** settings), and you can then change what it posts. The webhook
   tools never return a webhook's signing secret or header values: the user copies the secret from the webhook's page
   in DocSpring and adds headers there.
 
@@ -337,7 +342,7 @@ Load the skill for the task. If it isn't installed, read its docs page instead.
   https://docspring.com/docs/api-guide/pdf-tools/
 
 Stay in this skill for quick account work over the MCP server: finding templates and submissions, a test PDF or a
-batch, combining PDFs, folders (`list_folders`, `create_folder`, `move_template`), webhooks and email actions.
+batch, combining PDFs, folders (`list_folders`, `create_folder`, `move_template`), webhooks, email actions and Slack notifications.
 
 ## Docs
 
