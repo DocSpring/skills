@@ -3,7 +3,7 @@ name: docspring-word-templates
 description: Creates and fixes DocSpring Word templates, Word documents (.docx) with Liquid tags that DocSpring fills in with submission data to make Word documents or PDFs. Covers tags (values, filters, conditions, loops over table rows, pictures, signatures, barcodes), the fields DocSpring adds from them, replacing the document, previews and output formats. Use when the user wants to turn a Word document into a DocSpring template, add or fix its tags, find out why a Word template's submission failed, or get Word documents or PDFs from one, or when a project has template_type "docx", output_format, tpl_ IDs or a docspring package. Not for Word files DocSpring doesn't fill in (use a general Word skill), HTML templates (docspring-html-templates), PDF templates (docspring-pdf-templates) or app code that calls the API (docspring-api-integration).
 license: MIT
 metadata:
-  version: '1.14.0'
+  version: '1.15.0'
   author: DocSpring
 ---
 
@@ -25,7 +25,7 @@ is. You can't tell how a filled-in document looks from its tags, so every change
    Word library, if you can run code), or ask the user to edit it in Word or in DocSpring's template editor, then send
    the whole file with `replace_template_pdf`. The template keeps its fields and settings.
 3. **Preview after every change and look at every page.** `preview_template` returns JPEG images of the PDF's pages,
-   for free and without a submission. Make a test document (`generate_pdf` with `test: true`, free and watermarked)
+   for free and without a submission. Make a test document (`create_submission` with `test: true`, free and watermarked)
    only to check the Word file itself. Live documents use the account's credits: make one only when the user asks for
    a real document.
 4. **Tags are checked strictly.** A tag DocSpring can't read or place, a filter that doesn't exist, or a value that a
@@ -200,7 +200,7 @@ size, and has Noto fonts (including CJK) and emoji. Text in any other font is dr
 line and page breaks: suggest one of those fonts when the PDF has to match Word. The Word document keeps its fonts,
 and shows them with the fonts the reader's computer has.
 
-**To check the Word file itself**, make a test document: `generate_pdf` with `test: true`, `version: "draft"` and
+**To check the Word file itself**, make a test document: `create_submission` with `test: true`, `version: "draft"` and
 `output_formats: ["docx"]`, then give the user `files.docx.download_url` to open. A self-hosted DocSpring server
 that can't convert Word documents to PDF can't preview them either: the preview's error says so. Test with Word
 documents there.
@@ -236,7 +236,7 @@ template editor renames both. To rename a value yourself, such as `client_name` 
 - **The template's `output_format`** (`docx`, `odt` or `pdf`, changed with `update_template`) is what its submissions make
   unless they ask for something else, in every version as soon as it's saved. DocSpring's web forms make what the
   template makes. An integration that depends on one format should send `output_formats`.
-- **A submission's `output_formats`** (`generate_pdf`, `generate_pdfs`): any of `"docx"`, `"odt"` (an OpenDocument
+- **A submission's `output_formats`** (`create_submission`, `create_submission_batch`): any of `"docx"`, `"odt"` (an OpenDocument
   file, converted from the Word document) and `"pdf"`. `png` adds an image of each of the PDF's pages, and makes the
   PDF too.
 - Each file is in the submission's `files`: `files.docx.download_url`, `files.odt.download_url` and
@@ -266,7 +266,7 @@ REST request's body.
 | Replace the document   | `replace_template_pdf`              | `templates update-document`, or `templates upload-document <template_id> <file>` | `PUT /templates/{template_id}/document` with `cache_id`, `document_url` or `document_base64`                               |
 | Change settings        | `update_template`                   | `templates update`                                                               | `PUT /templates/{template_id}` with the settings as the body                                                               |
 | Preview                | `preview_template`                  | `templates previews create`, then `templates previews get`                       | `POST /templates/{template_id}/previews` with `{"data": {...}}`, then `GET /templates/{template_id}/previews/{preview_id}` |
-| Test document          | `generate_pdf`                      | `submit <template_id> --version draft --test --format docx`                      | `POST /templates/{template_id}/submissions?version=draft` with `"test": true` and `output_formats`                         |
+| Test document          | `create_submission`                 | `submit <template_id> --version draft --test --format docx`                      | `POST /templates/{template_id}/submissions?version=draft` with `"test": true` and `output_formats`                         |
 | The other format later | `generate_submission_files`         | `submissions generate-files <submission_id> --data '{"formats": ["pdf"]}'`       | `POST /submissions/{submission_id}/generate_files` with `{"formats": ["pdf"]}`                                             |
 | What changed, publish  | `diff_versions`, `publish_version`  | `templates diff`, `templates publish`                                            | `GET /templates/{template_id}/diff`, `POST /templates/{template_id}/publish_version` with `{"version_type": "patch"}`      |
 

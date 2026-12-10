@@ -3,7 +3,7 @@ name: docspring-html-templates
 description: Creates, restyles and fixes DocSpring HTML/CSS templates (Liquid HTML or Markdown, SCSS, headers, footers, page size and margins), previewing the draft after each change and checking its pages visually. Also rebuilds a DocSpring PDF template as an HTML template that takes the same data. Use when the user wants to design or edit a DocSpring HTML template, fix its layout, page breaks, fonts, images, headers, footers or page numbers, debug a Liquid or SCSS error on a submission, or move from a PDF template to HTML/CSS, or when a project has template_type "html", tpl_ IDs, a docspring package or sync.api.docspring.com. Not for fields on PDF templates (docspring-pdf-templates), app code that calls the API (docspring-api-integration), Shopify Liquid, or HTML-to-PDF with Puppeteer or other local tools.
 license: MIT
 metadata:
-  version: '1.14.0'
+  version: '1.15.0'
   author: DocSpring
 ---
 
@@ -23,7 +23,7 @@ can't tell how a template looks without rendering it, so every change goes throu
 2. **Render after every change and look at every page.** Don't judge a layout from the HTML or from a local browser:
    DocSpring's renderer adds its own CSS, has its own fonts and prints with its own page settings.
 3. **Preview, don't submit.** `preview_template` renders the draft with your data and returns JPEG images of its pages,
-   not a PDF, for free and without a submission. Make a test PDF (`generate_pdf` with `test: true`, free and watermarked) only to check something a preview can't
+   not a PDF, for free and without a submission. Make a test PDF (`create_submission` with `test: true`, free and watermarked) only to check something a preview can't
    show, such as a signature request. Live PDFs use the account's credits: make one only when the user asks for a real
    document.
 4. **Publish only when the user agrees**, after telling them what changed.
@@ -343,7 +343,7 @@ auth (the API token's ID and secret). With the CLI, each step is a `docspring` c
 | Change                 | `update_template`                   | `templates update <template_id> --data @settings.json`                                                                | `PUT /templates/{template_id}` with the settings as the body                                                                                      |
 | Add fields             | `add_fields`                        | `templates fields add <template_id> --data @fields.json`                                                              | `POST /templates/{template_id}/fields` with `{"fields": [...]}`                                                                                   |
 | Render and look        | `preview_template`                  | `templates previews create <template_id> --data @data.json`, then `templates previews get <template_id> <preview_id>` | `POST /templates/{template_id}/previews` with `{"data": {...}}`, then `GET /templates/{template_id}/previews/{preview_id}` until it's `processed` |
-| Test PDF               | `generate_pdf`                      | `submit <template_id> --version draft --test --data @data.json`                                                       | `POST /templates/{template_id}/submissions?version=draft` with `"test": true`                                                                     |
+| Test PDF               | `create_submission`                 | `submit <template_id> --version draft --test --data @data.json`                                                       | `POST /templates/{template_id}/submissions?version=draft` with `"test": true`                                                                     |
 | Check data             | `validate_data`                     | `submissions validate <template_id> --version draft --data @data.json`                                                | `POST /templates/{template_id}/submissions/validate?version=draft`                                                                                |
 | What changed           | `diff_versions`                     | `templates diff <template_id>`                                                                                        | `GET /templates/{template_id}/diff`                                                                                                               |
 | Publish                | `publish_version`                   | `templates publish <template_id> --data '{"version_type": "patch"}'`                                                  | `POST /templates/{template_id}/publish_version` with `{"version_type": "patch"}`                                                                  |

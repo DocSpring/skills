@@ -3,7 +3,7 @@ name: docspring-page-designer
 description: Creates and changes DocSpring page designs, templates whose PDFs DocSpring lays out from a JSON layout of sections, text with fields, images, tables, form fields and codes, which the Page Designer also edits. Covers the layout format, repeating sections and tables, conditions, the fields DocSpring adds, previews and publishing. Use when the user wants a PDF designed from their data (an invoice, certificate or letter) without HTML or a Word document, or to change a page design, or when a project has template_type "page_designer" or a layout with sections. Not for HTML templates (docspring-html-templates), Word documents (docspring-word-templates), existing PDFs (docspring-pdf-templates) or app code (docspring-api-integration).
 license: MIT
 metadata:
-  version: '1.14.0'
+  version: '1.15.0'
   author: DocSpring
 ---
 
@@ -411,7 +411,7 @@ auth (the API token's ID and secret). With the CLI, each step is a `docspring` c
 | Change fields          | `update_fields`, `remove_fields`    | `templates fields update`, `templates fields remove`                                                                  | `PUT /templates/{template_id}/fields`, `POST /templates/{template_id}/fields/remove`                                       |
 | Change settings        | `update_template`                   | `templates update <template_id> --data @settings.json`                                                                | `PUT /templates/{template_id}` with the settings as the body                                                               |
 | Preview                | `preview_template`                  | `templates previews create <template_id> --data @data.json`, then `templates previews get <template_id> <preview_id>` | `POST /templates/{template_id}/previews` with `{"data": {...}}`, then `GET /templates/{template_id}/previews/{preview_id}` |
-| Test document          | `generate_pdf`                      | `submit <template_id> --version draft --test --data @data.json`                                                       | `POST /templates/{template_id}/submissions?version=draft` with `"test": true`                                              |
+| Test document          | `create_submission`                 | `submit <template_id> --version draft --test --data @data.json`                                                       | `POST /templates/{template_id}/submissions?version=draft` with `"test": true`                                              |
 | What changed, publish  | `diff_versions`, `publish_version`  | `templates diff <template_id>`, `templates publish <template_id> --data '{"version_type": "patch"}'`                  | `GET /templates/{template_id}/diff`, `POST /templates/{template_id}/publish_version` with `{"version_type": "patch"}`      |
 
 A preview is `pending` for a few seconds: get it every second or two until its `state` is `processed` (or `error`,

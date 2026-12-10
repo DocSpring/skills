@@ -3,7 +3,7 @@ name: docspring
 description: Connects to DocSpring, the service that fills PDF and Word templates with data, generates PDFs from HTML templates and collects e-signatures, through its MCP server, CLI or REST API v2, and routes work to the other docspring-* skills. Covers access levels, API tokens, US and EU accounts, templates and their draft and published versions, submissions, test vs live PDFs and credits, IDs, sync waits, errors and rate limits. Use when the user mentions DocSpring or asks to list or fill their templates, make a PDF or Word document from a template, check a submission, review their account or find out why submissions failed, or connect DocSpring, or when a project has a docspring package, tpl_ IDs, DOCSPRING_TOKEN_ID or sync.api.docspring.com. Not for reading, merging or editing local PDF files without DocSpring (use a general PDF skill).
 license: MIT
 metadata:
-  version: '1.14.0'
+  version: '1.15.0'
   author: DocSpring
 ---
 
@@ -56,7 +56,7 @@ allows:
   `get_submission`, `list_jobs`, `get_job`), email actions, email domains and Slack notifications
   (`list_email_actions`, `list_email_domains`, `list_slack_notifications`), and check data with `validate_data`.
 - **Read and write** (adds `write`): create and edit templates and fields, `publish_version`, manage folders,
-  `generate_pdf`, `generate_pdfs`, `combine_pdfs`, `get_submission_pages`, `generate_submission_files`,
+  `create_submission`, `create_submission_batch`, `combine_pdfs`, `get_submission_pages`, `generate_submission_files`,
   `create_signature_request`, `add_email_domain`, `verify_email_domain`, and the PDF tools (`split_pdf`,
   `watermark_pdf`, `pdf_to_images` and the rest).
 - **Full access** (adds `delete` and `integrations`): `delete_template`, `delete_version`, `delete_folder`,
@@ -77,7 +77,7 @@ in DocSpring, then sign in again and choose more access.
 
 Tools that make PDFs or templates wait for DocSpring, up to about 50 seconds. If it isn't ready by then, the tool
 returns the record's ID with `state: "processing"`: call `get_submission` with that ID to wait again (for a template,
-`get_template` shows its progress), and don't call `generate_pdf` again. MCP tool calls count toward the account's
+`get_template` shows its progress), and don't call `create_submission` again. MCP tool calls count toward the account's
 API rate limit. Every tool and the access it needs:
 https://docspring.com/docs/mcp/tools/
 
@@ -166,7 +166,7 @@ is the US.
 - **Folder** (`fld_...`): holds templates and other folders.
 - **Submission** (`sub_...`): one fill of a template, with its data, `state` and files: its PDF (`files.pdf`), or a
   Word template's Word document (`files.docx`).
-- **Batch** (`sbb_...`): up to 50 submissions in one request (`generate_pdfs`, `POST /submissions/batches`).
+- **Batch** (`sbb_...`): up to 50 submissions in one request (`create_submission_batch`, `POST /submissions/batches`).
 - **Combined PDF** (`com_...`): one PDF merged from submissions, templates, other combined PDFs, custom files
   (`cfi_...`, PDFs the user uploaded) or URLs.
 - **Signature request** (`srq_...`): one signer's request to fill in and sign a submission. The PDF is made once
@@ -309,13 +309,13 @@ With the MCP server:
 1. `list_templates` with a `query` from the template's name, to get its ID.
 2. `get_template_schema`, for each field's name, type and whether it's required.
 3. `validate_data`, when you've built the data from loose input.
-4. `generate_pdf` with `test: true`. It waits and returns the submission.
+4. `create_submission` with `test: true`. It waits and returns the submission.
 5. Give the user `files.pdf.download_url` (`files.docx.download_url` for a Word document) and say it works for 24
    hours (`get_submission` returns a new one). To check the PDF yourself, look at it with `get_submission_pages`.
 
 Over the API, the same steps are `GET /templates?query=...`, `GET /templates/{template_id}/schema`,
 `POST /templates/{template_id}/submissions/validate` and `POST /templates/{template_id}/submissions`. For up to 50
-PDFs at once, use `generate_pdfs` (`POST /submissions/batches`).
+PDFs at once, use `create_submission_batch` (`POST /submissions/batches`).
 
 ## Which skill next
 

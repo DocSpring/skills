@@ -3,7 +3,7 @@ name: docspring-pdf-templates
 description: Turns a user's PDF form into a working DocSpring PDF template. Creates it from a link or file, detects or imports its fields, checks them against page images, fixes names, types, positions, checkboxes and signature fields, test-fills the draft and publishes a version. Use when the user wants to make a PDF fillable with DocSpring, set up or fix a template's fields, replace a template's PDF, copy or move templates, or compare, publish or restore template versions, or when a project uses DocSpring (a docspring package, tpl_ template IDs, sync.api.docspring.com). Not for HTML templates, app code that generates PDFs or sending documents for signature (other DocSpring skills), or for filling or editing a PDF on disk without DocSpring.
 license: MIT
 metadata:
-  version: '1.14.0'
+  version: '1.15.0'
   author: DocSpring
 ---
 
@@ -32,7 +32,7 @@ it in. This skill takes the user's PDF to a template that fills in correctly, th
 4. **A new field is a required `string` printed as text** unless you say otherwise. Send `required: false`, the
    `type` and the `display_type` the field needs.
 5. **Preview, don't submit.** `preview_template` fills the draft with your data and returns JPEG images of its pages,
-   not a PDF, for free and without a submission. Make a test PDF (`generate_pdf` with `test: true`, free and
+   not a PDF, for free and without a submission. Make a test PDF (`create_submission` with `test: true`, free and
    watermarked) only when you need the PDF itself. Live PDFs use the account's credits: make one only when the user
    asks for a real document.
 6. **Wait for processing.** An error saying the PDF "hasn't been processed yet" means wait and call again. It isn't a
@@ -332,7 +332,7 @@ Paths are under `/api/v2`, and field settings have the same names as in the tool
 | `update_template`                      | `templates update`                                                                 | `PUT /templates/{template_id}`                                                                      |
 | `get_template_schema`, `validate_data` | `templates schema`, `submissions validate`                                         | `GET /templates/{template_id}/schema`, `POST /templates/{template_id}/submissions/validate`         |
 | `preview_template`                     | `templates previews create`, then `templates previews get`                         | `POST /templates/{template_id}/previews`, then `GET /templates/{template_id}/previews/{preview_id}` |
-| `generate_pdf`                         | `submit <template_id> --version draft --test`                                      | `POST /templates/{template_id}/submissions?version=draft`                                           |
+| `create_submission`                    | `submit <template_id> --version draft --test`                                      | `POST /templates/{template_id}/submissions?version=draft`                                           |
 | `get_submission_pages`                 | `submissions generate-files <submission_id> --data '{"formats": ["png"]}'`         | `POST /submissions/{submission_id}/generate_files` with `{"formats": ["png"]}`                      |
 | `diff_versions`                        | `templates diff`                                                                   | `GET /templates/{template_id}/diff`                                                                 |
 | `publish_version`, `restore_version`   | `templates publish`, `templates restore`                                           | `POST /templates/{template_id}/publish_version`, `/restore_version`                                 |
