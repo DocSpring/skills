@@ -82,19 +82,23 @@ refuses to show it anywhere else, and `onError` gets `frame_blocked` a few secon
 
 ## 4. Options
 
-| Option                        | Default  | What it does                                                                                                                  |
-| ----------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `region`                      | `US`     | `EU` for an EU account.                                                                                                       |
-| `redirectURL`                 | none     | Where to go after submitting. Adds `submission_id`, `template_id` and `template_name` unless `redirectURLQueryParams: false`. |
-| `showDecline`                 | `true`   | Show the **Decline** button. `declineButtonLabel` renames it.                                                                 |
-| `closeModalOnSave`            | `false`  | Close the modal once the signer's values are saved.                                                                           |
-| `closeModalOnProcessed`       | `false`  | Close it once the PDF is made.                                                                                                |
-| `closeModalOnClickOverlay`    | `true`   | Let a click outside the modal close it.                                                                                       |
-| `focusFirstFieldOnLoad`       | `false`  | Focus the first field when the form loads.                                                                                    |
-| `showSignatureModalOnFocus`   | `false`  | Open the signature pad when a signature or initials field gets focus.                                                         |
-| `allowSkippingOptionalFields` | template | Show **Continue** once the required fields are filled in.                                                                     |
-| `loadingTimeout`              | `30000`  | Milliseconds before `onError` gets `load_timeout`.                                                                            |
-| `iframeClass`, `iframeStyle`  | none     | Style the iframe.                                                                                                             |
+| Option                        | Default  | What it does                                                                                                                                                                                                    |
+| ----------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `region`                      | `US`     | `EU` for an EU account.                                                                                                                                                                                         |
+| `redirectURL`                 | none     | Where to go after submitting. Adds `submission_id`, `template_id` and `template_name` unless `redirectURLQueryParams: false`.                                                                                   |
+| `showDecline`                 | `true`   | Show the **Decline** button. `declineButtonLabel` renames it.                                                                                                                                                   |
+| `showWelcomeScreen`           | `true`   | Open on a welcome screen (who sent the document, what the signer is asked to do, consent to electronic signatures). `false` when your page introduces the document itself. From 3.1.0.                          |
+| `showCreateSignature`         | `true`   | The signer creates their signature once (typed or drawn) before the document and signs each field with one click. `false` keeps the draw or type dialog at each field. From 3.1.0.                              |
+| `guidedMode`                  | `true`   | On a phone, ask for one field at a time in a panel under the document. `false` always shows the whole page. From 3.1.0.                                                                                         |
+| `showNextFlag`                | `true`   | A flag in a margin left of the document, beside the field to fill in next ("Start", "Next", "Sign", "Initial"), in place of the header's Next button. `false` keeps Next in the header, with no margin (3.1.0). |
+| `closeModalOnSave`            | `false`  | Close the modal once the signer's values are saved.                                                                                                                                                             |
+| `closeModalOnProcessed`       | `false`  | Close it once the PDF is made.                                                                                                                                                                                  |
+| `closeModalOnClickOverlay`    | `true`   | Let a click outside the modal close it.                                                                                                                                                                         |
+| `focusFirstFieldOnLoad`       | `false`  | Focus the first field when the form loads.                                                                                                                                                                      |
+| `showSignatureModalOnFocus`   | `false`  | Open the signature pad when a signature or initials field gets focus.                                                                                                                                           |
+| `allowSkippingOptionalFields` | template | Show **Continue** once the required fields are filled in.                                                                                                                                                       |
+| `loadingTimeout`              | `30000`  | Milliseconds before `onError` gets `load_timeout`.                                                                                                                                                              |
+| `iframeClass`, `iframeStyle`  | none     | Style the iframe.                                                                                                                                                                                               |
 
 Text options (a string, or a function that returns one) change the form's messages, such as
 `signatureLegalDisclaimerMessage`, `agreeToTermsTitle`, `waitingForSignatureRequestsTitle` and `completedTitle`. The

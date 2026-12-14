@@ -3,7 +3,7 @@ name: docspring
 description: Connects to DocSpring, the service that fills PDF and Word templates with data, generates PDFs from HTML templates and collects e-signatures, through its MCP server, CLI or REST API v2, and routes work to the other docspring-* skills. Covers access levels, API tokens, US and EU accounts, templates and their draft and published versions, submissions, test vs live PDFs and credits, IDs, sync waits, errors and rate limits. Use when the user mentions DocSpring or asks to list or fill their templates, make a PDF or Word document from a template, check a submission, review their account or find out why submissions failed, or connect DocSpring, or when a project has a docspring package, tpl_ IDs, DOCSPRING_TOKEN_ID or sync.api.docspring.com. Not for reading, merging or editing local PDF files without DocSpring (use a general PDF skill).
 license: MIT
 metadata:
-  version: '1.15.0'
+  version: '1.16.0'
   author: DocSpring
 ---
 
@@ -57,8 +57,9 @@ allows:
   (`list_email_actions`, `list_email_domains`, `list_slack_notifications`), and check data with `validate_data`.
 - **Read and write** (adds `write`): create and edit templates and fields, `publish_version`, manage folders,
   `create_submission`, `create_submission_batch`, `combine_pdfs`, `get_submission_pages`, `generate_submission_files`,
-  `create_signature_request`, `add_email_domain`, `verify_email_domain`, and the PDF tools (`split_pdf`,
-  `watermark_pdf`, `pdf_to_images` and the rest).
+  `create_signature_request`, `create_signing_link`, `send_signing_email`, `update_signer`,
+  `cancel_signature_request` (it can't be undone: confirm with the user first), `add_email_domain`,
+  `verify_email_domain`, and the PDF tools (`split_pdf`, `watermark_pdf`, `pdf_to_images` and the rest).
 - **Full access** (adds `delete` and `integrations`): `delete_template`, `delete_version`, `delete_folder`,
   `expire_submission`, `delete_job` and `delete_email_domain`, which can't be undone (confirm with the user first); `list_webhooks`,
   `create_webhook`, `update_webhook` and `delete_webhook`; and `create_email_action`, `update_email_action`,

@@ -170,7 +170,7 @@ hours). The response:
   page as `tokenId` and `tokenSecret` (`references/embedding.md`).
 - `secret` is only in this response. Make a token each time you send or show the form; don't store one to reuse.
 - A signing page that opened while the link worked keeps working for 7 more days.
-- 409 once the signature request is completed, declined or expired. 403 with a test API token on a live signature
+- 409 once the signature request is completed, declined, cancelled or expired. 403 with a test API token on a live signature
   request.
 
 ## 5. Recording that you sent the link (events)

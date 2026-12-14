@@ -3,7 +3,7 @@ name: docspring-signature-requests
 description: Collects e-signatures with DocSpring signature requests. Sends a template to one or more signers, whom DocSpring emails (in order and with reminders when asked) or who get links the user sends, embeds the signing form in an app with Signature Requests JS, and tracks signers, the signed PDF and the audit trail. Use when the user wants someone to sign, initial or fill in a DocSpring template, asks to send a document for signature, for signing links, e-signatures, several signers, a signing order or a signing page in their app, or works on code that sends signature_requests to DocSpring (data_requests in API v1 code), loads signature_request.v*.js or handles signature_request webhook events. Not for signing or stamping a local PDF without DocSpring, filling a template that nobody signs (docspring), or adding signature fields to a template (docspring-pdf-templates).
 license: MIT
 metadata:
-  version: '1.15.0'
+  version: '1.16.0'
   author: DocSpring
 ---
 
@@ -54,7 +54,8 @@ API: new signature requests have `srq_...` IDs, older ones keep their `drq_...` 
 ## How you reach DocSpring
 
 1. **The DocSpring MCP server** (`docspring` for US accounts, `docspring-eu` for EU): `create_signature_request`,
-   `create_signing_link` and `get_submission`. They need the **Read and write** access the user chose when they
+   `create_signing_link`, `send_signing_email`, `update_signer`, `cancel_signature_request` and `get_submission`.
+   They need the **Read and write** access the user chose when they
    connected; `expire_submission` and `create_webhook` need **Full access**.
 2. **The DocSpring CLI** (`docspring`), when you can run shell commands and it's installed: section 3's steps, with
    `submissions create <template_id> --data @request.json`, `signature-requests tokens create <signature_request_id>`,
@@ -266,7 +267,14 @@ request and create a new one.
   `signature_request_id`, or another `POST /signature_requests/{signature_request_id}/tokens`. Older links keep
   working until they expire. Make a link right before you send or show it, and don't store links to reuse: the
   token's secret is only returned when it's created.
-- No link can be made for a signature request that's completed, declined or expired (a 409).
+- When DocSpring emails the signers, `send_signing_email` (`POST /signature_requests/{signature_request_id}/send`)
+  emails a signer a new link instead: once every 10 minutes for each signer, and only when it's their turn. The
+  expired link's page also has a **Send me a new link** button, which emails the signer one.
+- No link can be made for a signature request that's completed, declined, cancelled or expired (a 409).
+- **Access codes.** A signer's `access_code` (4 to 64 characters, in `signers` or set later with `update_signer`) is
+  asked for before the signing page shows anything. The user gives it to the signer themselves, by phone or in
+  person: DocSpring never sends it and never returns it (`access_code_required` says one is set). Five wrong codes
+  lock the signer out until `send_signing_email` emails them a new link or `update_signer` sets a code again.
 - The link opens DocSpring's hosted signing page. The signer reviews the document, fills in their fields, signs (by
   drawing or typing, as each field allows), accepts the terms and submits. The page has a **Decline** button.
 
@@ -294,12 +302,12 @@ from Data Requests JS 2.x.
 
 - Up to 100 signature requests per submission. Each signer sees the document with the values filled in so far.
 - Someone who only fills in fields for the others (an employer's section, say) gets a signature request too, with no
-  signature field in their list. Only signers asked to sign or initial use credits.
+  signature field in their list. Every signature request costs the same credits, signing or not.
 - Everyone can sign at once, in any order, unless `signing_order` is `sequential` (section 2). Then DocSpring emails
   each step once the step before it is done. A signer whose turn hasn't come sees a page that says so, and an
   embedded form's `onError` gets `not_your_turn`.
-- A signer's name, email and fields can't change after the request is created. To fix them, expire the submission
-  and create a new signature request.
+- Until a signer signs, `update_signer` can correct their name and email address (section 8). Their fields can't
+  change: to fix those, cancel the submission's signature requests and create new ones.
 
 ## 8. Completion
 
@@ -327,12 +335,17 @@ the `docspring` skill covers those states.
 - A signature request's `sent_at` is when DocSpring first emailed its link, and `email_status` is what happened to the
   latest one: `sent`, then `delivered`, `delayed`, `undelivered`, `bounced` or `complained` (marked as spam), or
   `failed` / `unknown` when DocSpring couldn't send the first one or couldn't tell whether it went (it isn't sent
-  again). After a bounce, DocSpring stops emailing that signer. A signer's email can't change, so ask the user for the right address,
-  expire the submission and send a new request.
+  again). After a bounce, DocSpring stops emailing that signer. Ask the user for the right address and set it with
+  `update_signer` (`PUT /signature_requests/{signature_request_id}`): a signer's name and email address can change
+  until they've signed, the links for the old address stop working, and DocSpring emails the new one.
 - Look at the result with `get_submission_pages`.
-- To cancel before everyone signs, expire the submission (`expire_submission`, `DELETE /submissions/{submission_id}`):
+- To cancel before everyone signs, use `cancel_signature_request` (`POST /submissions/{submission_id}/cancel`, with
+  an optional `reason` for the signers): the submission's `state` becomes `cancelled`, nobody can sign it, its links
+  say it was cancelled and DocSpring tells the signers it emailed. Nothing is deleted, and it can't be undone, so ask
+  the user first.
+- To delete the document as well, expire the submission (`expire_submission`, `DELETE /submissions/{submission_id}`):
   its data and metadata are deleted, `expired` becomes `true`, and its signing links say the document is no longer
-  available. Its `state` and its signature requests' states don't change. It can't be undone, so ask the user first.
+  available. A submission that was still waiting for signatures becomes `cancelled` too. It can't be undone either.
 
 **Webhook events.** Webhooks created with API v2 or `create_webhook` get version 4 names; webhooks made in the
 dashboard get version 3 names (`submission_data_request.*`).
@@ -347,6 +360,7 @@ dashboard get version 3 names (`submission_data_request.*`).
 | `signature_request.email_bounced` | DocSpring's email with a signer's link bounced or was marked as spam. |
 | `submission.processed`            | The signed PDF is ready.                                              |
 | `submission.declined`             | The submission was cancelled by a decline.                            |
+| `submission.cancelled`            | The sender cancelled it (`cancel_signature_request`). Opt-in.         |
 
 A `signature_request.*` event's `data` is the signature request, with its `submission_id`. Load
 `docspring-api-integration` to create the webhook and verify its signatures. Details:

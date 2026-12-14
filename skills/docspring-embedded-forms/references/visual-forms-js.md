@@ -18,35 +18,37 @@ Where an option needs a minimum library version, it says so: check the version t
 `templateId` (a string starting with `tpl_`) is required, unless you pass `templateData`, cached template data that
 saves a request.
 
-| Option                        | Default                        | What it does                                                                                                                                                                                         |
-| ----------------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `templateVersion`             | `null`                         | The version to show and submit, such as `"1.2.3"` or `"draft"`. Default: the latest published version, or the draft if none is published.                                                            |
-| `defaultFormData`             | `{}`                           | Values people can change, as nested submission JSON. Values the person already typed in this browser win.                                                                                            |
-| `staticFormData`              | `{}`                           | Values people can't change in the form. The browser still sends them, so don't rely on them.                                                                                                         |
-| `fieldOverrides`              | `{}`                           | Field settings by field name, such as `{ notes: { hidden: true } }`. From the browser, the submission keeps only `hidden`, `required` and `backgroundColor`.                                         |
-| `test`                        | `false`                        | `true` makes test submissions. A function is called on submit and returns `true` or `false` (2.15.0+).                                                                                               |
-| `metadata`                    | `null`                         | Saved with the submission as its `metadata` (2.15.0+). The browser can change it.                                                                                                                    |
-| `redirectURL`                 | `null`                         | Where to go after submitting. Overrides the template's redirect URL.                                                                                                                                 |
-| `redirectURLQueryParams`      | `true`                         | Adds `submission_id`, `template_id` and `template_name` to the redirect URL.                                                                                                                         |
-| `waitForPDF`                  | `true`                         | `false` shows the thank-you title as soon as the form is saved. The download button still appears, and a redirect still waits for the PDF.                                                           |
-| `focusFirstFieldOnLoad`       | `false`                        | Focuses the first field when the form loads.                                                                                                                                                         |
-| `showSignatureModalOnFocus`   | `false`                        | Opens the signature pad when a signature field gets focus.                                                                                                                                           |
-| `showHeader`                  | `true`                         | Shows the header with its navigation buttons.                                                                                                                                                        |
-| `adjustHeaderOnScroll`        | `true`                         | Keeps the header at the top of the page as the page scrolls.                                                                                                                                         |
-| `domainVerification`          | `true`                         | `false` turns off the Embed Domains check, for local development.                                                                                                                                    |
-| `showClearButton`             | `true`                         | Shows the Clear Form button.                                                                                                                                                                         |
-| `showTermsOfServiceLink`      | `true`                         | Shows the terms of service link.                                                                                                                                                                     |
-| `skipAgreeToTermsOfService`   | `false`                        | Skips the "agree to terms" step.                                                                                                                                                                     |
-| `termsOfServiceLabel`         | `"DocSpring Terms of Service"` | The terms link's text.                                                                                                                                                                               |
-| `termsOfServiceURL`           | DocSpring's terms              | The terms link's URL.                                                                                                                                                                                |
-| `allowSkippingOptionalFields` | `null`                         | `true` shows Continue once every required field is filled in; `false` shows it in place of Next only once every field has a value or has been visited. `null` uses the template's setting (2.16.0+). |
-| `previewMode`                 | `false`                        | Shows the form with a single Close button instead of submitting.                                                                                                                                     |
-| `previewModeButtonLabel`      | `"Close"`                      | The preview mode button's text.                                                                                                                                                                      |
-| `showPdfProcessingSpinner`    | `true`                         | Shows a spinner while the PDF is processing.                                                                                                                                                         |
-| `downloadButtonLabel`         | `"Download PDF"`               | The download button's text.                                                                                                                                                                          |
-| `region`                      | `US`                           | `US` or `EU`: the account's region.                                                                                                                                                                  |
-| `host`                        | `null`                         | One host for app and API requests, for single-domain Enterprise installs, such as `https://docspring.example.com`.                                                                                   |
-| `appHost`, `apiHost`          | `null`                         | Separate app and API hosts, for split-domain Enterprise installs.                                                                                                                                    |
+| Option                        | Default              | What it does                                                                                                                                                                                                         |
+| ----------------------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `templateVersion`             | `null`               | The version to show and submit, such as `"1.2.3"` or `"draft"`. Default: the latest published version, or the draft if none is published.                                                                            |
+| `defaultFormData`             | `{}`                 | Values people can change, as nested submission JSON. Values the person already typed in this browser win.                                                                                                            |
+| `staticFormData`              | `{}`                 | Values people can't change in the form. The browser still sends them, so don't rely on them.                                                                                                                         |
+| `fieldOverrides`              | `{}`                 | Field settings by field name, such as `{ notes: { hidden: true } }`. From the browser, the submission keeps only `hidden`, `required` and `backgroundColor`.                                                         |
+| `test`                        | `false`              | `true` makes test submissions. A function is called on submit and returns `true` or `false` (2.15.0+).                                                                                                               |
+| `metadata`                    | `null`               | Saved with the submission as its `metadata` (2.15.0+). The browser can change it.                                                                                                                                    |
+| `redirectURL`                 | `null`               | Where to go after submitting. Overrides the template's redirect URL.                                                                                                                                                 |
+| `redirectURLQueryParams`      | `true`               | Adds `submission_id`, `template_id` and `template_name` to the redirect URL.                                                                                                                                         |
+| `waitForPDF`                  | `true`               | `false` shows the thank-you title as soon as the form is saved. The download button still appears, and a redirect still waits for the PDF.                                                                           |
+| `focusFirstFieldOnLoad`       | `false`              | Focuses the first field when the form loads.                                                                                                                                                                         |
+| `showSignatureModalOnFocus`   | `false`              | Opens the signature pad when a signature field gets focus.                                                                                                                                                           |
+| `showHeader`                  | `true`               | Shows the header with its navigation buttons. With `false` the form has no finish or done screen either (3.0.0+): submit it with `DocSpring.submitForm()`.                                                           |
+| `adjustHeaderOnScroll`        | `true`               | Keeps the header at the top of the page as the page scrolls.                                                                                                                                                         |
+| `domainVerification`          | `true`               | `false` turns off the Embed Domains check, for local development.                                                                                                                                                    |
+| `showClearButton`             | `true`               | Shows the Clear Form button.                                                                                                                                                                                         |
+| `showTermsOfServiceLink`      | `true`               | Shows the terms of service link.                                                                                                                                                                                     |
+| `skipAgreeToTermsOfService`   | `false`              | Skips the finish screen: Continue submits the form.                                                                                                                                                                  |
+| `guidedMode`                  | `null`               | On a phone, one field at a time in a panel under the document, covering the screen (3.0.0+). Opens that way when the form starts at the top of the page, else the header has Guide me. `true` always, `false` never. |
+| `showNextFlag`                | `null`               | `true` shows a flag in a margin left of the document, beside the field to fill in next, in place of the header's Next button (3.0.0). Off by default in a visual form.                                               |
+| `termsOfServiceLabel`         | `"Terms of Service"` | The text of your terms link on the finish screen.                                                                                                                                                                    |
+| `termsOfServiceURL`           | None                 | Your own terms, which the finish screen links to. Without it there is no terms link (3.0.0+).                                                                                                                        |
+| `allowSkippingOptionalFields` | `null`               | `true` shows Continue once every required field is filled in; `false` shows it in place of Next only once every field has a value or has been visited. `null` uses the template's setting (2.16.0+).                 |
+| `previewMode`                 | `false`              | Shows the form with a single Close button instead of submitting.                                                                                                                                                     |
+| `previewModeButtonLabel`      | `"Close"`            | The preview mode button's text.                                                                                                                                                                                      |
+| `showPdfProcessingSpinner`    | `true`               | Shows a spinner while the PDF is processing.                                                                                                                                                                         |
+| `downloadButtonLabel`         | `"Download PDF"`     | The download button's text.                                                                                                                                                                                          |
+| `region`                      | `US`                 | `US` or `EU`: the account's region.                                                                                                                                                                                  |
+| `host`                        | `null`               | One host for app and API requests, for single-domain Enterprise installs, such as `https://docspring.example.com`.                                                                                                   |
+| `appHost`, `apiHost`          | `null`               | Separate app and API hosts, for split-domain Enterprise installs.                                                                                                                                                    |
 
 The form needs no API token: never put one in the page. Pages written for older versions may pass `apiTokenId` and
 `apiTokenSecret`. They still work, but from 2.19.0 the form logs a deprecation warning: remove them, and have the user
@@ -58,7 +60,7 @@ which the PDF prints.
 
 ## String options
 
-A string, or a function that returns one, for the header's titles and messages and the footer (2.12.0+). They are HTML:
+A string, or a function that returns one, for the done screen's titles and messages (2.12.0+; before 3.0.0 the header shows them). They are HTML:
 escape anything a person typed.
 
 | Option                     | Function arguments        | Shown                                         |
@@ -68,7 +70,6 @@ escape anything a person typed.
 | `completedTitle`           | `template`, `downloadURL` | Title when the PDF is ready                   |
 | `completedTitleNoDownload` | `template`                | Title when the form is submitted, no download |
 | `pdfProcessedMessage`      | `template`, `downloadURL` | Message when the PDF is ready                 |
-| `footerHTML`               | `template`                | A footer under the form                       |
 
 ## Callbacks
 
@@ -105,5 +106,5 @@ They act on the page's one visual form.
 ## Styling
 
 The form is always light, whatever the page's theme. Target `.dsp-formWrapper`, `.dsp-fieldWrapper`, `.dsp-button`,
-`.dsp-primaryButton`, `.dsp-headerWrapper` and `.dsp-footerWrapper`. Template settings also give required fields their
+`.dsp-primaryButton` and `.dsp-headerWrapper`. Template settings also give required fields their
 own highlight (**Required Field Color**). The form scales itself for small screens: don't scale it with CSS transforms.
