@@ -158,8 +158,10 @@ is the US.
 
 - **Template** (`tpl_...`): a PDF with fields placed on it (`template_type` `pdf`), HTML and SCSS that DocSpring
   renders as a PDF (`html`), a Word document with tags that DocSpring fills in to make Word documents or PDFs
-  (`docx`), or a page design, a layout of sections, text, images and tables that DocSpring lays out as a PDF
-  (`page_designer`). The type can't change.
+  (`docx`), a page design, a layout of sections, text, images and tables that DocSpring lays out as a PDF
+  (`page_designer`), or an XFA Form, a government form made with Adobe LiveCycle or AEM Designer (such as IRCC's IMM
+  forms) that DocSpring fills the way Acrobat Reader does, running the form's own scripts and rules (`xfa_form`). The
+  type can't change.
 - **Field** (an integer ID within its template): one value the template takes, with a name, type, page and position.
   Submission data is keyed by field name.
 - **Version** (`1.2.0`): a published, read-only copy of the template. Edits change the draft. `version` takes `1.2.0`,
@@ -209,6 +211,7 @@ template makes its submissions public).
 | `state` `downloading` or `pending`                              | Still downloading or processing: call `get_template` again.                                                |
 | `state` `processed`                                             | Page images or field setup are still running (`page_processing_statuses`).                                 |
 | `state` `password_required`, `malformed_pdf`, `download_failed` | The user's PDF or link: `error_message` says how to fix it. Send another PDF with `replace_template_pdf`.  |
+| `state` `not_xfa_form`, `unreadable_xfa_form`                   | An XFA Form whose PDF has no XFA form, or a damaged one: create a PDF template from the PDF instead.       |
 | `state` `unknown_error`                                         | An error on DocSpring's side: upload the PDF again, and contact support@docspring.com if it happens again. |
 
 A template that's still processing hours later is stuck: the user contacts support@docspring.com. A template whose
@@ -331,6 +334,10 @@ Load the skill for the task. If it isn't installed, read its docs page instead.
 - **`docspring-page-designer`**: design a PDF from the user's data as a page design (a JSON layout of sections, text
   with fields, tables and images), change one's layout, and check how it prints. Docs:
   https://docspring.com/docs/page-designer/overview/
+- **XFA Forms** (no skill of their own): fill one like any template. Its fields come from the form, and you can't add,
+  move or delete them. A fill the form's own rules refuse is `invalid_data`, with the form's messages in `data_errors`
+  (code `form_rule`). XFA Forms have no e-signatures and no visual form. Docs:
+  https://docspring.com/docs/xfa-forms/overview/
 - **`docspring-api-integration`**: write app code that generates PDFs with an API client, types for a template's data,
   webhook handlers and error handling. Docs: https://docspring.com/docs/api-guide/install-api-client/
 - **`docspring-signature-requests`**: collect e-signatures from one or more signers, signing links, embedded signing.
